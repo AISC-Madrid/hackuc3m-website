@@ -106,7 +106,7 @@ export default function Tracks({ empresas, tracks, setTracks, sel, elegir }: Pro
                   </label>
                   <span className="adm-fld">
                     <select id="t-emp" value={t.empresaId ?? ""} onChange={(ev) => set({ empresaId: ev.target.value ? Number(ev.target.value) : null })}>
-                      <option value="">Sin empresa todavía · sale «Por desvelar»</option>
+                      <option value="">Sin empresa todavía · sale «Empresa por anunciar»</option>
                       {empresas
                         .filter((e) => e.nombre && e.etapa !== "perdida")
                         .map((e) => {
@@ -131,7 +131,7 @@ export default function Tracks({ empresas, tracks, setTracks, sel, elegir }: Pro
                     <span className="adm-ayuda">{t.titulo.length} / 120</span>
                   </label>
                   <span className="adm-fld">
-                    <input id="t-tit" value={t.titulo} maxLength={120} placeholder="Vacío: en la web sale solo el logo y el número" onChange={(ev) => set({ titulo: ev.target.value })} />
+                    <input id="t-tit" value={t.titulo} maxLength={120} placeholder="Vacío: en la web sale «Track por anunciar»" onChange={(ev) => set({ titulo: ev.target.value })} />
                   </span>
                 </div>
                 <div className="adm-campo ancho">
