@@ -35,7 +35,7 @@ export async function leerWeb(): Promise<{ tracks: TrackWeb[]; cinta: LogoWeb[] 
   const porId = new Map(empresas.map((e) => [e.id, e]));
   return {
     // Primero los tracks con empresa confirmada (barajados); después los huecos, que salen como
-    // «Próximamente». Sin título, el track confirmado enseña solo logo y número.
+    // «Empresa por anunciar». Sin título, el track sale como «Track por anunciar».
     tracks: barajar(tracks)
       .map((t): TrackWeb => {
         const e = t.empresaId === null ? undefined : porId.get(t.empresaId);

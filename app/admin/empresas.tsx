@@ -223,7 +223,7 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
           <div className="adm-campo ancho">
             <label htmlFor="e-corta">
               <span className="lab">Descripción corta</span>
-              <span className="adm-ayuda">{e.corta.length} / 60 · la etiqueta bajo el nombre en el track</span>
+              <span className="adm-ayuda">{e.corta.length} / 60 · no sale en la web</span>
             </label>
             <span className="adm-fld">
               <input id="e-corta" value={e.corta} maxLength={60} placeholder="A qué se dedica, en tres o cuatro palabras" onChange={(ev) => set({ corta: ev.target.value })} />

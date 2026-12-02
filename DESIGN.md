@@ -118,7 +118,7 @@ El porqué de cada decisión, con lo descartado, está en `docs/diseno-landing.m
 Cinco reglas resumen el sistema:
 
 - **Papel y tinta.** Fondo crema; texto en tinta; ciruela para la marca y la acción. Bandas oscuras en damasco ciruela con lis. Sin modo oscuro.
-- **Solo grabados reales.** De dominio público o CC0, con fuente y licencia en `assets/creditos.json`. Nunca ornamentos dibujados a mano en SVG o en código.
+- **Solo grabados reales.** De dominio público o CC0, con fuente y licencia en `assets/creditos.json`. Nunca ornamentos dibujados a mano en SVG o en código. Única excepción, aprobada por el equipo: la interrogación de los tracks sin empresa.
 - **Composición editorial.** Retícula visible con filetes, contraste de escala extremo, asimetría y listas tipográficas en lugar de tarjetas.
 - **Titulares en un solo tono**, en redonda y sin palabras destacadas.
 - **Movimiento de imprenta**: lo que aparece se entinta, se traza o se descubre, una sola vez, con tres tiempos y dos curvas.
@@ -183,7 +183,7 @@ Reglas:
 - Secciones con 140 px de aire (96 en móvil). Barra superior de 77 px (`--hdr`).
 - Composición: alternar secciones ceremoniosas centradas (hero, premio) con secciones editoriales alineadas a la izquierda (`.split`: titular estrecho a la izquierda, contenido ancho a la derecha).
 - Índices tipográficos en lugar de tarjetas: tracks en columnas con filete vertical, agenda en fila de momentos, preguntas en lista con filete.
-- **Track sin anunciar:** con empresa y sin título, logotipo, numeral y logo, el título desenfocado («Reto por desvelar») entre filetes nítidos y «El reto de {empresa}, muy pronto.»; con título, título y reto. Sin empresa, **track sellado**: su columna en damasco oscuro de lis con todo en crema, «Por desvelar», numeral, grabado desenfocado en el cuadro del logo, título desenfocado entre filetes nítidos y «Muy pronto.»; van detrás de los confirmados. El desenfoque es del contenido sobre fondo opaco, nunca un panel translúcido. Componente `app/(landing)/columna-track.tsx`, compartido con la vista previa del panel.
+- **Track sin anunciar:** con empresa y sin título, isologo, numeral, logo, «Track por anunciar» y «El reto de {empresa}, muy pronto.». Sin empresa, la misma columna sobre papel: etiqueta «Empresa por anunciar», numeral, interrogación negra, como los logos (`signos/interrogacion.svg`), en el cuadro del logo, «Track por anunciar» y «Muy pronto.»; van detrás de los confirmados. Sin tramas ni desenfoque. Todas las columnas miden lo mismo, con el mismo relleno (`--pc`), y sus filetes caen a la misma altura (subgrid). Componente `app/(landing)/columna-track.tsx`, compartido con la vista previa del panel.
 
 ## Formas y profundidad
 
