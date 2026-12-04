@@ -171,7 +171,7 @@ Cuatro familias, cargadas con `next/font/google` en `app/layout.tsx` y expuestas
 Reglas:
 
 - **Nunca cursiva en versal.** Las etiquetas van en versal redonda; las frases, en cursiva.
-- La palabra que acompaña a una cifra («hackers», «en premios») va en Ibarra. Las cifras van en Ibarra, como el texto: no hay fuente propia para números (Xanh Mono se retiró el 24 nov 2026).
+- La palabra que acompaña a una cifra («builders», «euros en premios») va en Ibarra. Las cifras van en Ibarra, como el texto: no hay fuente propia para números (Xanh Mono se retiró el 24 nov 2026).
 - Euros con punto de millar (también con cuatro cifras) y el signo pegado: «1.250€», «250€». En código, `euros()` de `app/(landing)/datos.ts`; en los contadores CSS, miles y resto con `round()` y `mod()`.
 - Titulares con `text-wrap: balance`; párrafos con `pretty` y 36rem como máximo.
 - Descartadas y no se vuelven a proponer: Bodoni, La Belle Aurore, IM Fell, IBM Plex Mono, Libre Baskerville, Xanh Mono, Cormorant, Playfair, EB Garamond, Instrument Serif.

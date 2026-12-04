@@ -293,6 +293,14 @@
   font: 400 clamp(120px, 18cqi, 260px) / 1 var(--serif);
   letter-spacing: -0.04em;
 }
+.cifras-s .num .cifra {
+  white-space: nowrap;
+}
+/* Con «+» la cifra no se parte, así que en móviles muy estrechos (≤ 360 px) encoge para caber
+   entre los márgenes: «+3.000» mide unas 2,6 veces su cuerpo. */
+.cifras-s .num .cifra:has(.mas) {
+  font-size: min(1em, calc((100cqi - 40px) / 2.7));
+}
 .cifras-s .num .u {
   font-size: 0.25em;
   letter-spacing: 0;
@@ -306,11 +314,9 @@
 .cifras-s .cnt::after {
   content: counter(v);
 }
-.cifras-s .cnt.e::after {
-  content: counter(v) "€";
-}
-/* Euros con punto de millar y sin espacio («1.250€»). counter() no agrupa: se parte en miles y resto.
-   Por debajo de 1000 se ve el número tal cual («0€», «137€»); al llegar a 1000 entran el punto y los
+/* Punto de millar, sin «€» («3.000»): la palabra «euros» va en el texto de la unidad, porque con el
+   símbolo pegado el «€» bajaba solo a otra línea. counter() no agrupa: se parte en miles y resto.
+   Por debajo de 1000 se ve el número tal cual («0», «137»); al llegar a 1000 entran el punto y los
    ceros del resto. Cada trozo que no toca vale -1 o 0 y cae en `nada` (fuera del rango de su estilo).
    --k es 0 por debajo de 1000 y 1 desde 1000. */
 .cifras-s .cnt.e {
@@ -326,7 +332,7 @@
 }
 @supports (width: calc(mod(3px, 2px))) {
   .cifras-s .cnt.e::after {
-    content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto) "€";
+    content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto);
   }
 }
 @counter-style nada {
@@ -594,8 +600,7 @@
 .premio-t {
   text-align: center;
 }
-/* «+» delante de una cifra (premios): a media altura y más pequeño, para que «+ 1.250€» quepa en
-   una línea en la columna del premio y en la moneda. */
+/* «+» delante de una cifra (banda de cifras, premios): a media altura y más pequeño. */
 .mas {
   font-size: 0.5em;
   vertical-align: 0.4em;

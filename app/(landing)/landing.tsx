@@ -9,7 +9,7 @@ import Cabecera from "./cabecera";
 import Carril from "./carril";
 import ListaTracks, { columnasTracks } from "./columna-track";
 import Contador from "./contador";
-import { cifras, euros, inicio } from "./datos";
+import { cifras, inicio, miles } from "./datos";
 import Moneda from "./moneda";
 import Preinscripcion from "./preinscripcion";
 import { Cohete, Dron, Formula, Icab, Moto } from "./vehiculos-svg";
@@ -135,11 +135,14 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
               <div className="paso" key={c.unidad} style={css({ "--k": k })}>
                 <p className="num">
                   <span className="sr">
-                    {c.mas && "+ "}
-                    {c.euros ? euros(c.n) : c.n}
+                    {c.mas && "más de "}
+                    {c.miles ? miles(c.n) : c.n}
                   </span>
-                  {c.mas && <span className="mas" aria-hidden="true">+</span>}
-                  <span className={c.euros ? "cnt e" : "cnt"} style={css({ "--n": c.n })} aria-hidden="true" />{" "}
+                  {/* «+» y cifra en un bloque que no se parte: el «+» nunca se queda solo en su línea. */}
+                  <span className="cifra" aria-hidden="true">
+                    {c.mas && <span className="mas">+</span>}
+                    <span className={c.miles ? "cnt e" : "cnt"} style={css({ "--n": c.n })} />
+                  </span>{" "}
                   <span className="u">{c.unidad}</span>
                 </p>
                 <p className="exp">{c.texto}</p>
