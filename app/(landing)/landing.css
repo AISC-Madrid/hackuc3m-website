@@ -314,17 +314,12 @@
 .cifras-s .cnt::after {
   content: counter(v);
 }
-/* En la banda de cifras la palabra «euros» va en el texto de la unidad, no como «€» pegado a la
-   cifra: con el símbolo, «4.000€» no cabía y el «€» bajaba solo a otra línea. */
-.oro-cnt::after {
-  content: counter(v) "€";
-}
-/* Punto de millar («4.000», y en el premio «1.250€», sin espacio). counter() no agrupa: se parte en miles y resto.
-   Por debajo de 1000 se ve el número tal cual («0€», «137€»); al llegar a 1000 entran el punto y los
+/* Punto de millar, sin «€» («3.000»): la palabra «euros» va en el texto de la unidad, porque con el
+   símbolo pegado el «€» bajaba solo a otra línea. counter() no agrupa: se parte en miles y resto.
+   Por debajo de 1000 se ve el número tal cual («0», «137»); al llegar a 1000 entran el punto y los
    ceros del resto. Cada trozo que no toca vale -1 o 0 y cae en `nada` (fuera del rango de su estilo).
    --k es 0 por debajo de 1000 y 1 desde 1000. */
-.cifras-s .cnt.e,
-.oro-cnt {
+.cifras-s .cnt.e {
   --mil: round(down, var(--v) / 1000, 1);
   --res: mod(var(--v), 1000);
   --k: min(var(--mil), 1);
@@ -338,9 +333,6 @@
 @supports (width: calc(mod(3px, 2px))) {
   .cifras-s .cnt.e::after {
     content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto);
-  }
-  .oro-cnt::after {
-    content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto) "€";
   }
 }
 @counter-style nada {
@@ -518,7 +510,7 @@
   transition: transform var(--t-fast) var(--ease-out);
 }
 
-/* ---------- Gran premio: cartela rococó con la moneda dentro, sobre papel de lis ---------- */
+/* ---------- Gran premio: moneda en un marco simétrico (cartela o laurel), sobre papel de lis ---------- */
 .premio {
   position: relative;
   padding: 140px 0;
@@ -544,10 +536,11 @@
   height: auto;
 }
 .moneda {
+  /* La cartela es simétrica: la moneda va en su eje, en el hueco de arriba. */
   position: absolute;
-  left: 44.8%;
+  left: 50%;
   top: 43.3%;
-  width: 45.7%;
+  width: 41.5%;
   aspect-ratio: 1;
   translate: -50% -50%;
   padding: 0;
@@ -597,7 +590,7 @@
   color: var(--gold-shadow);
 }
 .rev-t b {
-  font: 400 clamp(30px, 4cqi, 56px) / 1 var(--serif);
+  font: 400 clamp(18px, 2.2cqi, 30px) / 1 var(--serif);
   margin: 6px 0 4px;
   white-space: nowrap;
 }
@@ -607,32 +600,24 @@
 .premio-t {
   text-align: center;
 }
-/* «+» delante de una cifra (premios): a media altura y más pequeño, para que «+ 1.250€» quepa en
-   una línea en la columna del premio y en la moneda. */
+/* «+» delante de una cifra (banda de cifras, premios): a media altura y más pequeño. */
 .mas {
   font-size: 0.5em;
   vertical-align: 0.4em;
   margin-right: 0.15em;
 }
-.premio-laurel {
-  display: block;
-  width: clamp(160px, 16cqi, 240px);
-  aspect-ratio: 1312 / 756;
-  margin: 0 auto 20px;
-  background: var(--plum);
-  -webkit-mask: url(/grabados/vinetas/laurel.svg) center / contain no-repeat;
-  mask: url(/grabados/vinetas/laurel.svg) center / contain no-repeat;
-}
 .premio-t > .caps {
-  font-size: clamp(18px, 1.8cqi, 26px);
-  letter-spacing: 0.2em;
+  font-size: clamp(26px, 3.2cqi, 46px);
+  line-height: 1.15;
+  letter-spacing: 0.16em;
   color: var(--plum);
 }
+/* Cantidad aún sin cerrar: «Por desvelar» ocupa el sitio de la cifra. */
 .premio-n {
   display: block;
-  margin-top: 20px;
-  font: 400 clamp(96px, 11.6cqi, 168px) / 0.95 var(--serif);
-  letter-spacing: -0.02em;
+  margin: 20px 0 0;
+  font: 400 clamp(44px, 7cqi, 104px) / 1 var(--serif);
+  letter-spacing: -0.01em;
   color: var(--plum);
   white-space: nowrap;
 }
@@ -643,9 +628,6 @@
   padding-top: 16px;
   border-top: 1px solid var(--ink);
   font: 400 clamp(24px, 2.2cqi, 32px) / 1.2 var(--serif);
-}
-.oro-cnt {
-  --v: var(--n);
 }
 
 /* ---------- 6 · Agenda: fila de momentos ---------- */
@@ -934,7 +916,11 @@
   .premio .wrap {
     grid-template-columns: 1fr;
   }
+  .premio-n {
+    font-size: min(14cqi, 88px);
+  }
   .cartela-m {
+    width: 100%;
     max-width: 420px;
     margin: 0 auto;
   }
@@ -1362,14 +1348,13 @@
     }
 
     /* Coreografía del premio, una vez: la cartela se entinta de abajo arriba, la moneda cae y se
-       asienta, el laurel se abre, el número carga de 0 a su valor y entra la frase. */
+       asienta y entran el título y «Por desvelar». */
     .premio {
       animation: lamOn linear both;
       animation-timeline: view();
       animation-range: entry 40% entry 41%;
     }
-    .cartela-m > img,
-    .premio-laurel {
+    .cartela-m > img {
       transition: clip-path 0s 99999s;
     }
     .moneda {
@@ -1379,14 +1364,10 @@
         rotate 0s 99999s;
     }
     .premio-t > .caps,
-    .premio-l {
+    .premio-n {
       transition:
         opacity 0s 99999s,
         translate 0s 99999s;
-    }
-    .oro-cnt {
-      --v: 0;
-      transition: --v 0s 99999s;
     }
     .cartela-m > img {
       clip-path: inset(100% 0 0 0);
@@ -1396,11 +1377,8 @@
       scale: 1.35;
       rotate: -30deg;
     }
-    .premio-laurel {
-      clip-path: inset(0 50% 0 50%);
-    }
     .premio-t > .caps,
-    .premio-l {
+    .premio-n {
       opacity: 0;
       translate: 0 14px;
     }
@@ -1418,10 +1396,6 @@
           scale var(--t-mid) cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s,
           rotate var(--t-mid) cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s;
       }
-      .premio-laurel {
-        clip-path: inset(0);
-        transition: clip-path var(--t-slow) var(--ease-out) 0.2s;
-      }
       .premio-t > .caps {
         opacity: 1;
         translate: 0 0;
@@ -1429,16 +1403,12 @@
           opacity var(--t-mid) ease-out 0.35s,
           translate var(--t-mid) var(--ease-out) 0.35s;
       }
-      .oro-cnt {
-        --v: var(--n);
-        transition: --v 1.1s cubic-bezier(0.25, 0.8, 0.3, 1) 0.5s;
-      }
-      .premio-l {
+      .premio-n {
         opacity: 1;
         translate: 0 0;
         transition:
-          opacity var(--t-mid) ease-out 1.25s,
-          translate var(--t-mid) var(--ease-out) 1.25s;
+          opacity var(--t-mid) ease-out 0.6s,
+          translate var(--t-mid) var(--ease-out) 0.6s;
       }
     }
 
@@ -1689,10 +1659,6 @@
     scale var(--t-mid) cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s,
     rotate var(--t-mid) cubic-bezier(0.3, 1.5, 0.5, 1) 0.45s;
 }
-.sv .premio-laurel {
-  clip-path: inset(0 50% 0 50%);
-  transition: clip-path var(--t-slow) var(--ease-out) 0.2s;
-}
 .sv .premio-t > .caps {
   opacity: 0;
   translate: 0 14px;
@@ -1700,19 +1666,14 @@
     opacity var(--t-mid) ease-out 0.35s,
     translate var(--t-mid) var(--ease-out) 0.35s;
 }
-.sv .premio-l {
+.sv .premio-n {
   opacity: 0;
   translate: 0 14px;
   transition:
-    opacity var(--t-mid) ease-out 1.25s,
-    translate var(--t-mid) var(--ease-out) 1.25s;
+    opacity var(--t-mid) ease-out 0.6s,
+    translate var(--t-mid) var(--ease-out) 0.6s;
 }
-.sv .oro-cnt {
-  --v: 0;
-  transition: --v 1.1s cubic-bezier(0.25, 0.8, 0.3, 1) 0.5s;
-}
-.sv .premio.on .cartela-m > img,
-.sv .premio.on .premio-laurel {
+.sv .premio.on .cartela-m > img {
   clip-path: inset(0);
 }
 .sv .premio.on .moneda {
@@ -1721,12 +1682,9 @@
   rotate: 0deg;
 }
 .sv .premio.on .premio-t > .caps,
-.sv .premio.on .premio-l {
+.sv .premio.on .premio-n {
   opacity: 1;
   translate: 0 0;
-}
-.sv .premio.on .oro-cnt {
-  --v: var(--n);
 }
 /* Filetes que se trazan. */
 .sv .preguntas {
