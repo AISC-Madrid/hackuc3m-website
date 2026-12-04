@@ -293,6 +293,14 @@
   font: 400 clamp(120px, 18cqi, 260px) / 1 var(--serif);
   letter-spacing: -0.04em;
 }
+.cifras-s .num .cifra {
+  white-space: nowrap;
+}
+/* Con «+» la cifra no se parte, así que en móviles muy estrechos (≤ 360 px) encoge para caber
+   entre los márgenes: «+3.000» mide unas 2,6 veces su cuerpo. */
+.cifras-s .num .cifra:has(.mas) {
+  font-size: min(1em, calc((100cqi - 40px) / 2.7));
+}
 .cifras-s .num .u {
   font-size: 0.25em;
   letter-spacing: 0;
@@ -306,11 +314,12 @@
 .cifras-s .cnt::after {
   content: counter(v);
 }
-.cifras-s .cnt.e::after,
+/* En la banda de cifras la palabra «euros» va en el texto de la unidad, no como «€» pegado a la
+   cifra: con el símbolo, «4.000€» no cabía y el «€» bajaba solo a otra línea. */
 .oro-cnt::after {
   content: counter(v) "€";
 }
-/* Euros con punto de millar y sin espacio («1.250€»). counter() no agrupa: se parte en miles y resto.
+/* Punto de millar («4.000», y en el premio «1.250€», sin espacio). counter() no agrupa: se parte en miles y resto.
    Por debajo de 1000 se ve el número tal cual («0€», «137€»); al llegar a 1000 entran el punto y los
    ceros del resto. Cada trozo que no toca vale -1 o 0 y cae en `nada` (fuera del rango de su estilo).
    --k es 0 por debajo de 1000 y 1 desde 1000. */
@@ -327,7 +336,9 @@
     rs calc(var(--res) * (1 - var(--k)) - var(--k));
 }
 @supports (width: calc(mod(3px, 2px))) {
-  .cifras-s .cnt.e::after,
+  .cifras-s .cnt.e::after {
+    content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto);
+  }
   .oro-cnt::after {
     content: counter(m, miles) counter(p, punto) counter(rc, tres) counter(rs, suelto) "€";
   }
