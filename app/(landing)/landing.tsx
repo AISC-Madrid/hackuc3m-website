@@ -9,7 +9,7 @@ import Cabecera from "./cabecera";
 import Carril from "./carril";
 import ListaTracks, { columnasTracks } from "./columna-track";
 import Contador from "./contador";
-import { cifras, euros, inicio, premio } from "./datos";
+import { cifras, euros, inicio } from "./datos";
 import Moneda from "./moneda";
 import Preinscripcion from "./preinscripcion";
 import { Cohete, Dron, Formula, Icab, Moto } from "./vehiculos-svg";
@@ -166,20 +166,17 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           <Carril clase="car" style={{ height: 40, marginTop: 24, color: "var(--ink)" }}>
             <Formula />
           </Carril>
+          {/* A · cartela simétrica (mitad derecha del grabado en espejo), con la moneda en el eje. */}
           <div className="premio">
             <div className="wrap">
               <div className="cartela-m">
-                <img src="/grabados/vinetas/cartela.webp" alt="" width={700} height={861} loading="lazy" />
-                <Moneda total={premio.total} />
+                <img src="/grabados/vinetas/cartela-simetrica.webp" alt="" width={772} height={861} loading="lazy" />
+                <Moneda />
               </div>
               <div className="premio-t">
-                <span className="premio-laurel" aria-hidden="true" />
                 <h3 className="caps">Gran premio final</h3>
-                <b className="premio-n">
-                  <span className="sr">+ {euros(premio.total)}</span>
-                  <span className="mas" aria-hidden="true">+</span>
-                  <span className="oro-cnt" style={css({ "--n": premio.total })} aria-hidden="true" />
-                </b>
+                {/* Cantidad aún sin cerrar: cuando se cierre, vuelve la cifra (premio.total) con su cuenta. */}
+                <p className="premio-n">Por desvelar</p>
 {/*                 <span className="premio-l">
                   {premio.desglose.map((l, i) => (
                     <span key={l}>

@@ -143,7 +143,7 @@ Los cuatro colores base son los del logo (`public/IsologoHackUc3m.svg`). El rest
 | Paper light | `#fffcf0` | Solo la luz de 1,5 px del gofrado del hero. |
 | Gold shadow | `#3f2c16` | Solo el texto del reverso de la moneda del gran premio (oro viejo). |
 
-La moneda del premio va en oro viejo dentro de su propio SVG (`public/logos/moneda-oro.svg`, `moneda-reverso.svg`): es la única pieza con colores fuera de la paleta, y no se reutiliza.
+La moneda del premio va en oro viejo dentro de su propio SVG (`public/logos/moneda-oro.svg`, `moneda-reverso.svg`): es la única pieza con colores fuera de la paleta, y no se reutiliza. Va en el eje de la cartela simétrica (`vinetas/cartela-simetrica.webp`, la mitad derecha del grabado en espejo), centrada también en móvil. Mientras la cantidad no esté cerrada, en lugar de la cifra pone «Por desvelar» (también en el reverso); sin desenfoque.
 
 Reglas:
 
@@ -159,7 +159,7 @@ Cuatro familias, cargadas con `next/font/google` en `app/layout.tsx` y expuestas
 | Rol | Familia | Tamaño | Uso |
 | --- | --- | --- | --- |
 | Wordmark | Cinzel 700 | `clamp(56px, 11cqi, 168px)`; 11cqi en móvil | «HackUC3M» del hero, en plum y en una línea |
-| Rótulo (`.caps`) | Cinzel 600, versal, 0.32em | 13 px; 26 px en el premio | Fecha en romanos del hero, «Gran premio final» |
+| Rótulo (`.caps`) | Cinzel 600, versal, 0.32em | 13 px; hasta 46 px en el premio | Fecha en romanos del hero, «Gran premio final» |
 | Pluma | Corinthia 400 | 1.2em del wordmark | Solo el «’27» |
 | Manifiesto | Ibarra Real Nova | `clamp(44px, 5.6cqi, 84px)` | La frase del manifiesto |
 | Titular (`.h2`) | Ibarra Real Nova | `clamp(40px, 4.4cqi, 60px)` | Titulares de sección |
