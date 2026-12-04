@@ -11,7 +11,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Design system
 
 - Read `DESIGN.md` before any UI, admin or email change and follow it; when code disagrees with it, `DESIGN.md` wins. Its colour table and frontmatter are the normative tokens, and `app/globals.css` `:root` is the only place that writes colours (emails excepted). Change both in the same commit and run `npm test`, which fails when they drift. Add new reusable patterns to `DESIGN.md`.
-- For every UI change, also read and apply [Emil Design Engineering](.claude/skills/emil-design-eng/SKILL.md) before planning and when reviewing the result. Its interaction and motion principles apply within `DESIGN.md`'s values; it does not authorise new motion, dependencies or effects beyond the task. Vendored from `emilkowalski/skills` at `2d22863` (MIT); update it by copying upstream, not by editing it here.
 - After a design change, regenerate `.impeccable/design.json` from `DESIGN.md` so the Impeccable skill does not reintroduce a retired direction.
 
 ## Landing: code, canvas and references

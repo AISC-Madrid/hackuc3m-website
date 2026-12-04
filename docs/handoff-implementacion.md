@@ -14,7 +14,6 @@ Sigue implementando la web de HackUC3M ’27 según `docs/plan-implementacion.md
 4. `DESIGN.md`: sistema «Los Ilustrados», ya reescrito. Manda sobre el código.
 5. `docs/diseno-landing.md`: registro de decisiones. Las últimas entradas, del 23 nov 2026, cuentan lo que ya se ha hecho y por qué.
 6. Next.js 16 tiene cambios que rompen cosas: lee la guía de `node_modules/next/dist/docs/` que toque antes de usar una API.
-7. Para trabajo de UI, `.claude/skills/emil-design-eng/SKILL.md`.
 
 ## Qué está hecho (rama `docs/plan-implementacion`)
 
