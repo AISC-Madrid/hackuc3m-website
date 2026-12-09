@@ -282,6 +282,15 @@ Sigue en `app/interior.css` (solo la 404) con los tokens y las fuentes del siste
 
 Los clientes de correo no soportan variables CSS: los emails (`lib/confirmation-email.ts`) escriben en línea los hex de la tabla. Es la única excepción a «nunca colores sueltos», y `npm test` comprueba que solo usan colores de la paleta.
 
+El email de preinscripción (`lib/confirmation-email.ts`) es una pieza ceremoniosa centrada, sobre papel y sin tarjeta:
+
+- Cabecera: banda de damasco con lis, con la moneda del isotipo (cara crema, líneas en damasco) y el wordmark «HackUC3M’27» en crema, horneada como imagen porque los clientes de correo no cargan Cinzel ni Corinthia.
+- Cuerpo: etiqueta, titular, entradilla, florón en ciruela, «Cuándo | Dónde» separados por un filete `line` (apilados en móvil) y el botón principal.
+- Cierre, tras un filete `ink`: la nota de la plaza en cursiva, el remate en tinta, la firma, «Síguenos para no perderte nada.» con Instagram y LinkedIn entre filetes `line`, y el texto legal.
+- Botón: como en la web, sin radios; celda ciruela con 3 px de relleno y un filete crema de 1 px en el enlace.
+- Tipos: Ibarra y Brygada no cargan en Gmail, así que van con Georgia de respaldo. Nada de radios ni sombras.
+- Imágenes en `public/email/`, a 2x y en PNG (sin webp, mask ni SVG, que los clientes no soportan), servidas desde `https://hackuc3m.com/email/`. Se generan con `scripts/email-recursos.py` (Pillow; toma las fuentes de la caché de `.next`); los iconos de redes son los SVG de `public/logos/redes/` pasados a PNG en ciruela. Sin GIF animados: pesan demasiado para lo que aportan.
+
 ## Lo que no hacemos
 
 - Patente o plano como tema principal; marcas de registro, de corte o coordenadas.
