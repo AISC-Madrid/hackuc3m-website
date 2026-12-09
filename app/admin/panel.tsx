@@ -11,13 +11,13 @@ import { Captacion, Evento, Preinscritos, Resumen, type Persona } from "./seccio
 import Tracks from "./tracks";
 
 export type Vista = "resumen" | "captacion" | "empresas" | "tracks" | "personas" | "evento";
-const SECCIONES: [Vista, string, string][] = [
-  ["resumen", "Resumen", "I · Panel"],
-  ["captacion", "Captación", "II · Empresas en conversación"],
-  ["empresas", "Empresas", "III · Una ficha por empresa"],
-  ["tracks", "Tracks", "IV · Contenido de la web"],
-  ["personas", "Preinscritos", "V · Personas"],
-  ["evento", "Evento y preguntas", "VI · Contenido de la web"],
+const SECCIONES: [Vista, string][] = [
+  ["resumen", "Resumen"],
+  ["captacion", "Captación"],
+  ["empresas", "Empresas"],
+  ["tracks", "Tracks"],
+  ["personas", "Preinscritos"],
+  ["evento", "Evento y preguntas"],
 ];
 const ROMANOS = ["I", "II", "III", "IV", "V", "VI"];
 
@@ -164,7 +164,7 @@ export default function Panel() {
     tracks: `${conTrack}/${tracks.length}`,
     personas: String(personas.length),
   };
-  const [, titulo, rotulo] = SECCIONES.find((s) => s[0] === vista)!;
+  const [, titulo] = SECCIONES.find((s) => s[0] === vista)!;
 
   return (
     <div className="adm">
@@ -217,10 +217,7 @@ export default function Panel() {
 
       <div className="adm-cuerpo">
         <header className="adm-cab">
-          <div>
-            <p className="lab">{rotulo}</p>
-            <h1>{titulo}</h1>
-          </div>
+          <h1>{titulo}</h1>
           <div className="adm-acc">
             <p className="adm-estado">
               <span className={sucio ? "adm-punto hueco" : "adm-punto"} />

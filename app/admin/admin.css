@@ -177,7 +177,7 @@
   border-bottom: 1px solid var(--ink);
 }
 .adm-cab h1 {
-  margin: 6px 0 0;
+  margin: 0;
   font: 400 44px/1.05 var(--serif);
   letter-spacing: -0.01em;
 }
