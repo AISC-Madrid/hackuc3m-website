@@ -326,6 +326,11 @@
       "name": "Segmented filter",
       "kind": "control",
       "description": "Grouped filter buttons with an ink-muted rule; the pressed one is ink with cream text, aria-pressed."
+    },
+    {
+      "name": "Copy row",
+      "kind": "layout",
+      "description": "Admin only: below the field, the text to copy (a link) in 15px mono with a small primary «Copiar» button at the end of the row; the button is disabled when there is nothing to copy. In lists, «Copiar» is a text link at the end of each row."
     }
   ],
   "narrative": {

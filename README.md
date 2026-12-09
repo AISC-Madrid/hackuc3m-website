@@ -82,7 +82,7 @@ The sender is `HackUC3M <hola@hackuc3m.com>`; replies go to `aisc.asoc@uc3m.es`.
 
 ## Priority and registration
 
-Share a pre-registration link like `https://hackuc3m.com/?ref=instagram#inscripcion` to track its source. Use a short channel label of up to 64 ASCII letters, digits, hyphens or underscores, starting with a letter or digit. The first signup for each email stores the label in lowercase. The organizer CSV shows it in the **Procedencia** column, which is blank for older signups and submissions without a valid label.
+Share a pre-registration link like `https://hackuc3m.com/?ref=instagram#inscripcion` to track its source. Generate these links in the organizer panel (**Preinscritos → Crear un enlace**): type where it will be posted and copy the production URL; the label is derived from that name. Nothing is stored until someone signs up with it; the same block lists the labels in use with their signups and share. The landing keeps a valid label in `sessionStorage` for the rest of the tab's visit, so it survives navigating to other pages and back. Use a short channel label of up to 64 ASCII letters, digits, hyphens or underscores, starting with a letter or digit. The first signup for each email stores the label in lowercase. The organizer CSV shows it in the **Procedencia** column, which is blank for older signups and submissions without a valid label.
 
 Each normalized email has one record. Repeated submissions preserve its original ID and timestamp. The database stores consent version and email status. Signup requests are limited to 60 per IP-derived ten-minute bucket; raw IPs are not stored. The form also has a honeypot, same-origin validation, server validation and a waitlist-open check.
 

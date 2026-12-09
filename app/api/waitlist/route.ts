@@ -3,6 +3,7 @@ import { bindings } from "@/lib/cloudflare";
 import { readContent } from "@/lib/content";
 import { sendConfirmation } from "@/lib/email";
 import { sameOrigin } from "@/lib/admin";
+import { etiquetaValida } from "@/lib/procedencia";
 
 export async function POST(request: Request) {
   if (!sameOrigin(request))
@@ -23,8 +24,7 @@ export async function POST(request: Request) {
     const email =
       typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     const name = typeof data.name === "string" ? data.name.trim() : "";
-    const ref = typeof data.referral === "string" ? data.referral.trim() : "";
-    const referral = /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(ref) ? ref.toLowerCase() : null;
+    const referral = etiquetaValida(data.referral);
     if (
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
       email.length > 254 ||

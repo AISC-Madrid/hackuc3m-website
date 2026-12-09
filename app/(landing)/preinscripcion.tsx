@@ -1,8 +1,20 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { etiquetaValida } from "@/lib/procedencia";
 
 type Error = { tipo: "mail" | "chk"; texto: string; n: number } | null;
+
+// sessionStorage puede fallar (modo privado, almacenamiento bloqueado): sin él, solo cuenta la URL.
+const CLAVE_REF = "hackuc3m:ref";
+const refDeLaUrl = () => etiquetaValida(new URLSearchParams(window.location.search).get("ref"));
+const leerRef = () => {
+  try {
+    return etiquetaValida(sessionStorage.getItem(CLAVE_REF));
+  } catch {
+    return null;
+  }
+};
 
 // Preinscripción (POST /api/waitlist). Errores propios en lugar del globo del navegador: el filete
 // o la casilla pasan a ciruela, se sacuden y sale una línea en cursiva. Al enviar cae el sello
@@ -16,6 +28,14 @@ export default function Preinscripcion({ abierta }: { abierta: boolean }) {
   // Se monta en el primer envío y el aviso entra un fotograma después, para que se vea la transición.
   const [destino, setDestino] = useState<HTMLElement | null>(null);
   useEffect(() => () => clearTimeout(temporizador.current), []);
+  // La procedencia (?ref=) dura toda la visita, aunque se pase por /privacidad y se vuelva sin ella.
+  useEffect(() => {
+    const ref = refDeLaUrl();
+    if (ref)
+      try {
+        sessionStorage.setItem(CLAVE_REF, ref);
+      } catch {}
+  }, []);
 
   function avisar(texto: string) {
     setDestino(document.getElementById("avisos"));
@@ -48,13 +68,12 @@ export default function Preinscripcion({ abierta }: { abierta: boolean }) {
     setError(null);
     setEstado("enviando");
     try {
-      const ref = new URLSearchParams(window.location.search).get("ref")?.trim();
       const respuesta = await fetch("/api/waitlist", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...Object.fromEntries(new FormData(form)),
-          referral: ref && ref.length <= 64 ? ref : undefined,
+          referral: refDeLaUrl() ?? leerRef() ?? undefined,
         }),
         signal: AbortSignal.timeout(20000),
       });
