@@ -1,7 +1,8 @@
 """Genera las imágenes del email de preinscripción en public/email/.
 
 - cabecera.png: banda de damasco con lis, la moneda del isotipo y el wordmark «HackUC3M’27».
-- floron.png y remate.png: viñetas entintadas sobre papel.
+- instagram.png y linkedin.png: iconos de redes en ciruela sobre transparente (desde public/logos/redes/,
+  rasterizados aparte porque Pillow no lee SVG).
 
 Los clientes de correo no tienen mask, webp fiable ni fuentes web, así que todo se hornea a 2x.
 Necesita Pillow y una compilación previa de Next (`npm run dev` o `build`), de cuya caché toma
@@ -12,7 +13,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent.parent
 OUT = RAIZ / "public/email"
-CREAM, INK, PLUM, PLUM_DEEP = "#f3f0df", "#2c1425", "#7e3a6b", "#652f56"
+CREAM, PLUM_DEEP = "#f3f0df", "#652f56"
 ESC = 2  # a 2x para pantallas retina
 
 
@@ -28,14 +29,6 @@ def fuente(familia):
     if not candidatas:
         raise SystemExit(f"No encuentro {familia} en .next: arranca `npm run dev` una vez.")
     return str(max(candidatas, key=lambda f: f.stat().st_size))
-
-
-def entintar(ruta, color, ancho):
-    a = Image.open(ruta).convert("RGBA").getchannel("A")
-    a = a.resize((ancho * ESC, round(a.height * ancho * ESC / a.width)), Image.LANCZOS)
-    lienzo = Image.new("RGB", a.size, CREAM)
-    lienzo.paste(Image.new("RGB", a.size, color), mask=a)
-    return lienzo
 
 
 def cabecera():
@@ -83,7 +76,5 @@ def cabecera():
 
 OUT.mkdir(parents=True, exist_ok=True)
 cabecera()
-entintar(RAIZ / "public/grabados/vinetas/floron.png", PLUM, 150).save(OUT / "floron.png", optimize=True)
-entintar(RAIZ / "public/grabados/vinetas/remate.png", INK, 64).save(OUT / "remate.png", optimize=True)
 for f in sorted(OUT.iterdir()):
     print(f.name, f.stat().st_size // 1024, "KB")

@@ -20,7 +20,7 @@ export function confirmationEmail(
   const venue = escapeHtml(content.venue);
   return {
     subject: "Estás en la lista · HackUC3M ’27",
-    text: `Tu preinscripción a HackUC3M ’27 está guardada. Nos alegra que quieras formar parte.\n\n${content.date}\n${content.venue} · UC3M\n\nLa preinscripción no confirma una plaza. La participación se confirmará durante el proceso de inscripción.\n\nConsulta las novedades en https://hackuc3m.com\n\nNos vemos en Leganés,\nAISC Madrid\n\nSíguenos para no perderte nada:\nInstagram: https://www.instagram.com/hackuc3m/\nLinkedIn: https://www.linkedin.com/company/hackuc3m\n\nPara darte de baja o gestionar tus datos, escribe a aisc.asoc@uc3m.es.`,
+    text: `Tu preinscripción a HackUC3M ’27 está guardada. Nos alegra que quieras formar parte.\n\n${content.date}\n${content.venue} · UC3M\n\nLa preinscripción no confirma una plaza. La participación se confirmará durante el proceso de inscripción.\n\nNos vemos en Leganés,\nAISC Madrid\n\nSíguenos para no perderte nada:\nInstagram: https://www.instagram.com/hackuc3m/\nLinkedIn: https://www.linkedin.com/company/hackuc3m\n\nPara darte de baja o gestionar tus datos, escribe a aisc.asoc@uc3m.es.`,
     html: `<!doctype html>
 <html lang="es">
 <head>
@@ -52,21 +52,14 @@ export function confirmationEmail(
           <p style="margin:0 0 16px;${etiqueta}">Preinscripción guardada</p>
           <h1 class="t" style="margin:0;font-family:${serif};font-size:54px;line-height:58px;letter-spacing:-1px;font-weight:400;color:#2c1425;">Estás en la lista.</h1>
           <p style="margin:20px auto 0;max-width:420px;font-size:19px;line-height:29px;color:#58444e;">Tu preinscripción a HackUC3M ’27 está guardada. Nos alegra que quieras formar parte.</p>
-          <img src="${imagenes}/floron.png" width="150" alt="" style="display:block;margin:34px auto 30px;border:0;width:150px;height:auto;">
-          <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr>
+          <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:40px auto 0;"><tr>
             <td class="apila" style="padding:0 22px;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Cuándo</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${date}</p></td>
             <td class="apila" style="padding:0 22px;border-left:1px solid #decbcc;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Dónde</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${venue}</p></td>
-          </tr></table>
-          <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:36px auto 0;"><tr>
-            <td bgcolor="#7e3a6b" style="background-color:#7e3a6b;padding:3px;">
-              <a href="https://hackuc3m.com" style="display:inline-block;padding:13px 30px;border:1px solid #f3f0df;font-family:${serif};font-size:16px;line-height:20px;letter-spacing:0.3px;text-decoration:none;color:#f3f0df;">Ver novedades</a>
-            </td>
           </tr></table>
         </td></tr>
         <tr><td class="g" align="center" style="padding:36px 48px 0;text-align:center;border-top:1px solid #2c1425;">
           <p style="margin:0 auto;max-width:400px;font-style:italic;font-size:15px;line-height:23px;color:#705f64;">La preinscripción no confirma una plaza. La participación se confirmará durante el proceso de inscripción.</p>
-          <img src="${imagenes}/remate.png" width="64" alt="" style="display:block;margin:34px auto 18px;border:0;width:64px;height:auto;">
-          <p style="margin:0;font-style:italic;font-size:20px;line-height:28px;color:#58444e;">Nos vemos en Leganés,</p>
+          <p style="margin:30px 0 0;font-style:italic;font-size:20px;line-height:28px;color:#58444e;">Nos vemos en Leganés,</p>
           <p style="margin:6px 0 0;${etiqueta}color:#2c1425;">AISC Madrid</p>
         </td></tr>
         <tr><td class="g" align="center" style="padding:44px 48px 0;text-align:center;">
