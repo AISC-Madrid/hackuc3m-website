@@ -33,7 +33,7 @@ export function confirmationEmail(
     @media only screen and (max-width: 480px) {
       .g { padding-left: 24px !important; padding-right: 24px !important; }
       .t { font-size: 42px !important; line-height: 46px !important; }
-      .apila { display: block !important; padding: 0 0 18px !important; border-left: 0 !important; }
+      .apila { display: block !important; width: 100% !important; padding: 0 0 18px !important; border-left: 0 !important; }
     }
   </style>
 </head>
@@ -52,9 +52,9 @@ export function confirmationEmail(
           <p style="margin:0 0 16px;${etiqueta}">Preinscripción guardada</p>
           <h1 class="t" style="margin:0;font-family:${serif};font-size:54px;line-height:58px;letter-spacing:-1px;font-weight:400;color:#2c1425;">Estás en la lista.</h1>
           <p style="margin:20px auto 0;max-width:420px;font-size:19px;line-height:29px;color:#58444e;">Tu preinscripción a HackUC3M ’27 está guardada. Nos alegra que quieras formar parte.</p>
-          <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:40px auto 0;"><tr>
-            <td class="apila" style="padding:0 22px;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Cuándo</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${date}</p></td>
-            <td class="apila" style="padding:0 22px;border-left:1px solid #decbcc;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Dónde</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${venue}</p></td>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:40px 0 0;"><tr>
+            <td class="apila" width="50%" valign="top" style="vertical-align:top;padding:0 16px;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Cuándo</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${date}</p></td>
+            <td class="apila" width="50%" valign="top" style="vertical-align:top;padding:0 16px;border-left:1px solid #decbcc;text-align:center;"><p style="margin:0 0 4px;${etiqueta}">Dónde</p><p style="margin:0;font-size:19px;line-height:26px;color:#2c1425;">${venue}</p></td>
           </tr></table>
         </td></tr>
         <tr><td class="g" align="center" style="padding:36px 48px 0;text-align:center;border-top:1px solid #2c1425;">
