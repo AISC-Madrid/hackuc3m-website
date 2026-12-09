@@ -258,7 +258,7 @@ Archivos en `public/`: `IsologoHackUc3m.svg`, `IsotipoHackUc3m.svg` y `hackuc3m-
 
 Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a código en `app/admin/` (`admin.css`, que importa también `landing.css` para las vistas previas). Es Los Ilustrados en modo herramienta: los mismos tokens, tipos, filetes y gestos, más densos y sin grabados grandes. Modelo de datos en `docs/modelo-datos.md`.
 
-- **Estructura:** barra lateral en damasco de lis oscuro (`plum-deep` con la trama de lis, texto crema y numerales romanos en crema al 78 %) y zona de trabajo sobre crema. Cada pantalla abre con rótulo, titular de 44 px y el estado de publicación. En móvil el menú pasa a una fila con scroll horizontal.
+- **Estructura:** barra lateral en damasco de lis oscuro (`plum-deep` con la trama de lis, texto crema y numerales romanos en crema al 78 %) y zona de trabajo sobre crema. Cada pantalla abre con su titular de 44 px (el mismo nombre que en la barra, sin rótulo con numeral encima) y el estado de publicación. En móvil el menú pasa a una fila con scroll horizontal.
 - **Cifras:** banda de cuatro cifras en Ibarra 64 px. En el resumen va sobre damasco de seda (ciruela sobre `plum-deep`); en el resto, clara, entre filetes de tinta. No se animan al cargar: el panel se ve a diario.
 - **Lista con ficha:** a la izquierda, filas de 68 px con isotipo, nombre y papeles en `.lab`; a la derecha, la ficha. La fila elegida lleva fondo `surface`, el filete superior trazado (el gesto del track), y se marca con `aria-pressed`. Un punto lleno u hueco dice si sale en la web, con su texto oculto para lectores.
 - **Embudo de captación:** columnas separadas por filete ciruela, como los tracks; cabecera en Cinzel versal con el recuento. Cada tarjeta lleva nombre, contacto, importe, etiqueta «Track», responsable en un cuadro con su inicial y el próximo paso; un paso vencido lleva la fecha en ciruela sobre crema invertida. «Perdidas» se pliega debajo con el «+» de las preguntas.
@@ -271,6 +271,7 @@ Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a códig
 - **Vistas previas:** usan el marcado y el CSS reales de la landing (tracks, cinta y agenda); nada aproximado.
 - **Barra lateral** fija a la altura de la ventana: siempre se ve entera.
 - **Botones de icono (`Ico`, `.adm-ico`):** solo en el panel y solo para acciones repetidas en cada fila: subir, bajar y eliminar. Son de 36 px, con filete `--line`, trazo de 1,5 px en `currentColor`, y eliminar en `--plum` al pasar el ratón. El nombre va siempre en `aria-label` y `title`. Las acciones únicas, como «Quitar el día» o «Vaciar», siguen siendo texto.
+- **Fila para copiar (`.adm-copia`):** debajo del campo, el texto que se copia (un enlace) en mono a 15 px y el botón «Copiar» (`.btn.b1.peq`) al final de la fila; si no hay nada que copiar, el botón se desactiva. Al copiar, aviso «Enlace copiado.». En listas, «Copiar» va como enlace de texto al final de cada fila.
 - **Tamaños de herramienta:** el panel es más denso que la landing. Enlaces y botones pequeños a 16 px (como `.btn.peq`), filtros, contadores y textos secundarios de lista a 15 px, ayudas en cursiva a 13,5 px. El cuerpo sigue a 17–18 px y los titulares a 28 y 44 px.
 
 ## 404

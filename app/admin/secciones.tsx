@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Empresa, Etapa, Track } from "@/lib/empresas";
 import { VINETAS_AGENDA, type Dia, type EventContent, type Momento } from "@/lib/event";
+import { enlaceDeProcedencia, proponerEtiqueta } from "@/lib/procedencia";
 import { Ico, NOMBRE_ETAPA, PAPEL } from "./empresas";
 import type { Vista } from "./panel";
 
@@ -242,6 +243,69 @@ export function Captacion({ empresas, tracks, abrir, crear }: { empresas: Empres
 }
 
 /* ——— V · Preinscritos ——— */
+// Enlaces de procedencia: se generan aquí sin guardar nada y aparecen en la lista con la primera alta.
+function Enlaces({ personas, avisar }: { personas: Persona[]; avisar: (m: string) => void }) {
+  const [nombre, setNombre] = useState("");
+  const etiqueta = proponerEtiqueta(nombre); // la etiqueta sale del nombre; no hace falta verla
+  const cuenta = new Map<string, number>();
+  for (const p of personas) if (p.referral) cuenta.set(p.referral, (cuenta.get(p.referral) ?? 0) + 1);
+  const enlaces = [...cuenta].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+  async function copiar(etq: string) {
+    try {
+      await navigator.clipboard.writeText(enlaceDeProcedencia(etq));
+      avisar("Enlace copiado.");
+    } catch {
+      avisar("No se ha podido copiar. Selecciona el enlace y cópialo a mano.");
+    }
+  }
+
+  return (
+    <section className="adm-ref">
+      <div className="adm-dos">
+        <div>
+          <h3>Crear un enlace</h3>
+          <div className="adm-campo">
+            <label htmlFor="ref-nombre">
+              <span className="lab">Nombre</span>
+            </label>
+            <span className="adm-fld">
+              <input id="ref-nombre" value={nombre} placeholder="Cartel biblioteca EPS" maxLength={120} onChange={(e) => setNombre(e.target.value)} />
+            </span>
+          </div>
+          <div className="adm-copia">
+            <code>{etiqueta && enlaceDeProcedencia(etiqueta)}</code>
+            <button type="button" className="btn b1 peq" disabled={!etiqueta} onClick={() => copiar(etiqueta)}>
+              Copiar
+            </button>
+          </div>
+        </div>
+        <div>
+          <h3>Enlaces en uso</h3>
+          {enlaces.length ? (
+            <ul className="adm-lista">
+              {enlaces.map(([etq, n]) => (
+                <li key={etq}>
+                  <span className="n">{n}</span>
+                  <span className="q">
+                    {etq}
+                    <small>{Math.round((n / personas.length) * 100)} %</small>
+                  </span>
+                  <button type="button" className="lnk" aria-label={`Copiar el enlace ${etq}`} onClick={() => copiar(etq)}>
+                    Copiar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Hueco img="ave-laurel" texto="Aún nadie ha llegado por un enlace." />
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function Preinscritos({ personas, avisar }: { personas: Persona[]; avisar: (m: string) => void }) {
   const [q, setQ] = useState("");
   const [filtro, setFiltro] = useState<"todas" | "enviada" | "pendiente">("todas");
@@ -281,6 +345,7 @@ export function Preinscritos({ personas, avisar }: { personas: Persona[]; avisar
 
   return (
     <div className="adm-zona" style={{ gap: 24 }}>
+      <Enlaces personas={personas} avisar={avisar} />
       <div className="adm-barra">
         <span className="adm-fld adm-buscar">
           <input type="search" aria-label="Buscar por nombre o correo" placeholder="Buscar por nombre o correo" value={q} onChange={(e) => setQ(e.target.value)} />
