@@ -120,14 +120,14 @@ export default function Preinscripcion({ abierta }: { abierta: boolean }) {
       <form className={clase} noValidate onSubmit={enviar} onInput={() => error && setError(null)}>
         <label className="field">
           <span className="lab">Nombre</span>
-          <input type="text" name="name" placeholder="Opcional" autoComplete="given-name" maxLength={100} />
+          <input type="text" name="name" placeholder="Michael Scott" autoComplete="given-name" maxLength={100} />
         </label>
         <label className="field mail">
           <span className="lab">Correo</span>
           <input
             type="email"
             name="email"
-            placeholder="tu@correo.es"
+            placeholder="mscott@dunder.com"
             autoComplete="email"
             maxLength={254}
             required
