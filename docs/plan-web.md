@@ -13,7 +13,7 @@
 ## Estado actual de la web
 
 - Landing (`app/event-page.tsx`), preinscripción con prioridad (`app/waitlist-form.tsx`, `app/api/waitlist`), editor en `/admin` (fecha, lugar, intro, tracks, sponsors como texto, FAQ, estado de la lista de espera, exportar CSV, enviar confirmaciones), privacidad (`/privacidad`) y página 404.
-- Stack: Next.js 16 compilado con OpenNext a un Cloudflare Worker. D1 (SQLite) como base de datos y Resend para los emails.
+- Stack: Next.js 16 compilado con OpenNext a un Cloudflare Worker. D1 (SQLite) como base de datos y Amazon SES para los emails.
 - `/admin` y `/api/admin/*` están detrás de Cloudflare Access. El backend comprueba el JWT.
 - La tabla `waitlist` (`migrations/0001_initial.sql`) ya tiene columnas reservadas para la inscripción: `invitation_token_hash`, `invitation_expires_at`, `invitation_sent_at`, `registered_at`.
 - Despliegue: PR → GitHub Actions valida → merge a `main` → Cloudflare Workers Builds aplica las migraciones y despliega. Nada se despliega desde local.

@@ -38,7 +38,8 @@
     "ACCESS_TEAM_DOMAIN": "winter-cloud-1122.cloudflareaccess.com",
     "ACCESS_AUD": "273f530cbfab52a539da9b4494ff2c1dc95fc043f874400f3ac76257f4186ec8",
     "ADMIN_EMAIL": "aisc.asoc@uc3m.es",
-    "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>"
+    "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>",
+    "AWS_REGION": "eu-north-1"
   },
   "observability": {
     "enabled": true
@@ -52,8 +53,8 @@
   "workers_dev": true,
   // Worker Previews (Workers Builds preview command: `npm run preview:cloudflare`).
   // Previews inherit no bindings, vars or secrets from production: every binding
-  // above must be repeated here pointing to a preview resource. Without
-  // RESEND_API_KEY, previews never send email.
+  // above must be repeated here pointing to a preview resource. Without the
+  // AWS SES keys, previews never send email.
   "previews": {
     "services": [
       {
@@ -80,7 +81,8 @@
       "ACCESS_TEAM_DOMAIN": "winter-cloud-1122.cloudflareaccess.com",
       "ACCESS_AUD": "273f530cbfab52a539da9b4494ff2c1dc95fc043f874400f3ac76257f4186ec8",
       "ADMIN_EMAIL": "aisc.asoc@uc3m.es",
-      "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>"
+      "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>",
+      "AWS_REGION": "eu-north-1"
     }
   }
 }

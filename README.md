@@ -1,6 +1,6 @@
 # HackUC3M ’27
 
-Spanish event site, organizer editor, and priority waitlist. Cloudflare Workers via OpenNext; Cloudflare D1 stores content and waitlist membership. Resend sends confirmations. The confirmed event is **19–20 February 2027, EPS · Campus de Leganés**.
+Spanish event site, organizer editor, and priority waitlist. Cloudflare Workers via OpenNext; Cloudflare D1 stores content and waitlist membership. Amazon SES sends confirmations. The confirmed event is **19–20 February 2027, EPS · Campus de Leganés**.
 
 ## Local development
 
@@ -42,11 +42,11 @@ Use these settings:
 | Deploy command    | `npm run db:remote && npx opennextjs-cloudflare deploy` |
 | Build variable    | `NODE_VERSION=22`                                       |
 
-Cloudflare creates or lets you select its build token; **no Cloudflare API token is needed in GitHub**. The selected Cloudflare build token must also have **Account → D1 → Edit**, because the deploy command applies database migrations. The automatically generated default token may need that permission added in Cloudflare's **My Profile → API Tokens**. Keep the Resend key in the existing Worker's runtime secrets; do not put it in build variables.
+Cloudflare creates or lets you select its build token; **no Cloudflare API token is needed in GitHub**. The selected Cloudflare build token must also have **Account → D1 → Edit**, because the deploy command applies database migrations. The automatically generated default token may need that permission added in Cloudflare's **My Profile → API Tokens**. Keep the AWS SES keys in the existing Worker's runtime secrets; do not put it in build variables.
 
 ### Preview builds
 
-Pull request branches deploy as [Worker Previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/#configure-preview-builds). Previews inherit no bindings, vars or secrets from production; the `previews` block in `wrangler.jsonc` points them to a separate D1 database (`hackuc3m-preview`). Since previews have no `RESEND_API_KEY`, they never send email. Do not add one with `wrangler preview base-config secret put`.
+Pull request branches deploy as [Worker Previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/#configure-preview-builds). Previews inherit no bindings, vars or secrets from production; the `previews` block in `wrangler.jsonc` points them to a separate D1 database (`hackuc3m-preview`). Since previews have no AWS SES keys, they never send email. Do not add them with `wrangler preview base-config secret put`.
 
 In **Settings → Build**, switch the Worker to Worker Previews (a one-time change), enable preview builds under **Branch control**, and set:
 
@@ -70,15 +70,18 @@ The editor API denies all access until configured. Create a Cloudflare Access se
 
 The editor publishes date, venue, introduction, tracks, sponsor names/links, FAQs and waitlist status. It exports waitlist membership as CSV in original signup order. Confirmed sponsors are rendered as text links until logo management is added.
 
-## Resend
+## Amazon SES
 
-In the AISC Resend account, verify **hackuc3m.com** using the DNS records Resend provides. Store a sending API key as a Worker secret; never commit it:
+Email goes out through Amazon SES (API v2) in **eu-north-1** (Stockholm), from the AISC AWS account, which has production access there. **hackuc3m.com** is a verified SES identity with Easy DKIM and the custom MAIL FROM domain `mail.hackuc3m.com`; its three DKIM CNAMEs (DNS only, not proxied) and the `mail` MX and TXT records live in Cloudflare DNS.
+
+The Worker signs requests with the access key of the IAM user `hackuc3m-worker-ses`. Its only permission is an inline policy allowing `ses:SendEmail` on `arn:aws:ses:eu-north-1:<account>:identity/hackuc3m.com` with the condition `ses:FromAddress = hola@hackuc3m.com`. Store the key as Worker secrets; never commit it:
 
 ```sh
-wrangler secret put RESEND_API_KEY
+wrangler secret put AWS_ACCESS_KEY_ID
+wrangler secret put AWS_SECRET_ACCESS_KEY
 ```
 
-The sender is `HackUC3M <hola@hackuc3m.com>`; replies go to `aisc.asoc@uc3m.es`. Add the key to `.dev.vars` only for local email testing. Without the key, signups are still saved and confirmations remain pending. The editor can send pending confirmations in batches of five after configuration. These are real sends; they should be used only for consenting waitlist members. Resend idempotency keys reduce duplicate delivery on retries.
+The region is the `AWS_REGION` var in `wrangler.jsonc`. The sender is `HackUC3M <hola@hackuc3m.com>`; replies go to `aisc.asoc@uc3m.es`. Add the keys to `.dev.vars` only for local email testing. Without them, signups are still saved and confirmations remain pending. The editor can send pending confirmations in batches of five after configuration. These are real sends; they should be used only for consenting waitlist members. SES has no idempotency key, so `sendConfirmation` claims the row (`confirmation_sent_at`) before sending and releases it if SES rejects the message; concurrent sends skip a claimed row.
 
 ## Priority and registration
 

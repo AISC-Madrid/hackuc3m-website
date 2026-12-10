@@ -1,13 +1,13 @@
 import { authorized, sameOrigin } from "@/lib/admin";
 import { bindings } from "@/lib/cloudflare";
-import { sendConfirmation } from "@/lib/email";
+import { emailConfigured, sendConfirmation } from "@/lib/email";
 export async function POST(request: Request) {
   if (!sameOrigin(request) || !(await authorized(request)))
     return Response.json({ error: "No autorizado" }, { status: 403 });
   const env = await bindings();
-  if (!env.RESEND_API_KEY)
+  if (!emailConfigured(env))
     return Response.json(
-      { error: "Configura RESEND_API_KEY antes de enviar correos." },
+      { error: "Configura las claves de AWS SES antes de enviar correos." },
       { status: 503 },
     );
   const pending = await env.DB.prepare(
