@@ -2,7 +2,7 @@
 titulo: Privacidad
 documento: I
 entradilla: Tu correo, para HackUC3M y para nada más.
-vigencia: Vigente desde el 26 · 11 · 2026
+vigencia: Vigente desde el 10 · 12 · 2026
 vineta: torre
 otro: /codigo-de-conducta · Código de conducta
 ---
@@ -33,13 +33,13 @@ Los guardamos de forma segura, solo accede a ellos la organización y no los ven
 ---
 
 ## Servicios que usamos
-> Cloudflare aloja la web; Resend envía los correos.
+> Cloudflare aloja la web; Amazon SES envía los correos.
 
 ### Cloudflare
 Aloja la web y la base de datos.
 
-### Resend
-Envía los correos cuando esté activado. Los datos se usan únicamente para gestionar las comunicaciones y la participación en HackUC3M.
+### Amazon Web Services (SES)
+Envía los correos desde servidores en la Unión Europea (Estocolmo). Los datos se usan únicamente para gestionar las comunicaciones y la participación en HackUC3M.
 
 ## Conservación y derechos
 > Hasta que acabe esta edición o hasta que nos pidas borrarlos.

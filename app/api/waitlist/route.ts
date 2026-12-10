@@ -1,7 +1,7 @@
 import { readLimitedText } from "@/lib/request";
 import { bindings } from "@/lib/cloudflare";
 import { readContent } from "@/lib/content";
-import { sendConfirmation } from "@/lib/email";
+import { emailConfigured, sendConfirmation } from "@/lib/email";
 import { sameOrigin } from "@/lib/admin";
 import { etiquetaValida } from "@/lib/procedencia";
 
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
       .bind(email, name, referral)
       .first<{ id: number }>();
     // The unique email and immutable joining time preserve priority on retries.
-    if (row && env.RESEND_API_KEY) {
+    if (row && emailConfigured(env)) {
       try {
         if (!(await sendConfirmation(row.id, email)))
           console.error("waitlist_confirmation_failed", { id: row.id });

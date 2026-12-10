@@ -31,7 +31,7 @@
 | L.3 | **Depurar la landing** (en curso, a mano). Hay que probarla en Firefox, Safari de iOS y Chrome de Android. Pasar `svgo` a los SVG grandes (skyline y moneda) y comprobar el LCP en un móvil. Revisar los textos provisionales de `datos.ts`: horas de la agenda y cifras del premio | En curso |
 | L.4 | **Textos legales para la preinscripción.** La privacidad tiene que cubrir lo que se recoge al preinscribirse (email, nombre y consentimiento) y no más. El código de conducta pasa de borrador a definitivo. Los dos necesitan el visto bueno del equipo | Pendiente |
 | L.5 | **Seguridad.** Next 16.4.3 tiene una vulnerabilidad conocida: actualizar antes de desplegar, con permiso | Pendiente |
-| L.6 | **Despliegue**, solo con autorización explícita. Merge a `main`, y Workers Builds lo publica. Comprobar antes: migraciones aplicadas en D1 remota, la aplicación de Access cubre `/admin` y `/api/admin/*`, secretos de Resend en Cloudflare y la preinscripción probada con `npm run preview` | Pendiente |
+| L.6 | **Despliegue**, solo con autorización explícita. Merge a `main`, y Workers Builds lo publica. Comprobar antes: migraciones aplicadas en D1 remota, la aplicación de Access cubre `/admin` y `/api/admin/*`, secretos de AWS SES en Cloudflare y la preinscripción probada con `npm run preview` | Pendiente |
 
 **Logos (decidido el 24 nov 2026): bucket R2 privado `hackuc3m-media`** (binding `MEDIA`). En local lo simula miniflare. Antes de desplegar hay que crearlo en la cuenta (`npx wrangler r2 bucket create hackuc3m-media`), y solo con autorización.
 
@@ -134,8 +134,8 @@ Crear el bucket y añadir el cron cambia la configuración de producción: hay q
 
 - Plantillas en `lib/emails/*.ts` como funciones `(datos) => {subject, html, text}`, igual que `confirmation-email.ts`, con los colores de la paleta (ya lo comprueba el test). Son ocho: enlace de acceso, solicitud recibida, aceptado (con fecha límite), recordatorio, confirmado (con el enlace a la entrada), lista de espera, plaza liberada para ti y apertura de la prioridad.
 - **El email de confirmado no lleva el QR como imagen.** Gmail no muestra SVG y generar un PNG pediría una dependencia. Lleva un enlace a `/mi-plaza`, donde se ve el QR (en SVG) y el **código corto** de 6 caracteres para buscarlo a mano.
-- Envío con `email_log` como guarda (`INSERT … ON CONFLICT DO NOTHING` antes de enviar) y `Idempotency-Key` de Resend. Los envíos masivos (aceptar a 300, abrir la prioridad) usan el endpoint de lotes de Resend (100 por llamada) en trozos desde el cron o con `waitUntil`, nunca en bucle dentro de una petición.
-- Sin `RESEND_API_KEY` (en local), el email se escribe en la consola.
+- Envío con Amazon SES (API v2, `eu-north-1`) y `email_log` como guarda (`INSERT … ON CONFLICT DO NOTHING` antes de enviar), porque SES no tiene clave de idempotencia. Los envíos masivos (aceptar a 300, abrir la prioridad) van en trozos desde el cron o con `waitUntil`, sin pasar de 14 correos por segundo (el límite de la cuenta), nunca en bucle dentro de una petición.
+- Sin las claves de AWS (en local), el email se escribe en la consola.
 
 ### 1.6 Seguridad
 
@@ -255,9 +255,9 @@ Riesgo: el rendimiento del hero con muchas capas y SVG grandes. Antes de mergear
 Bloquea: 1 (selección y prioridad) para 2.5 y 2.7; 2 (idioma) para 2.3 y 2.4; 3 (elegibilidad) para el texto de I-3; 4 para 2.6; 7 para los campos de dieta.
 **Riesgo principal: el pico al abrir.**
 - La web y D1 aguantan: una escritura por solicitud, y D1 serializa escrituras pequeñas sin problema a este volumen (300–1000 solicitudes en minutos).
-- **El cuello de botella es el email del enlace mágico**, uno por persona en el mismo minuto, con el límite por segundo de la cuenta de Resend. Mitigación: comprobar el límite del plan antes de abrir; mandar el enlace con `waitUntil` y reintento; y abrir primero la ventana de prioridad para repartir el pico.
+- **El cuello de botella es el email del enlace mágico**, uno por persona en el mismo minuto, con el límite por segundo de la cuenta de SES (14 por segundo y 50.000 al día en `eu-north-1`). Mitigación: comprobar el límite del plan antes de abrir; mandar el enlace con `waitUntil` y reintento; y abrir primero la ventana de prioridad para repartir el pico.
 - Si la selección no es por orden de llegada (sorteo o manual), deja de haber carrera y el pico baja mucho.
-- Ensayo con D1 local y un script que lance 500 solicitudes contra `npm run preview` con Resend desactivado.
+- Ensayo con D1 local y un script que lance 500 solicitudes contra `npm run preview` con SES desactivado.
 
 ### Fase 3 · Enero: admin, check-in, equipos y CVs
 
@@ -336,7 +336,7 @@ Regla para todos: el PR que cambia algo de esto actualiza el documento en el mis
 - **Tailwind, librerías de animación o de componentes:** el sistema ya es CSS.
 - **Generar el QR como imagen en el email o pases de Wallet:** el QR se ve en `/mi-plaza` y está el código corto.
 - **Página «Busco equipo»:** solo si la decisión 6 la pide y sobra tiempo.
-- **Entorno de staging:** de momento, `npm run preview` con D1 local y sin Resend. Si hiciera falta, sería un Worker `hackuc3m-staging` con su propia D1, su R2 y sin clave de Resend, desplegado desde una rama `staging`. Es un cambio de configuración de Cloudflare y necesita aprobación expresa.
+- **Entorno de staging:** de momento, `npm run preview` con D1 local y sin SES. Si hiciera falta, sería un Worker `hackuc3m-staging` con su propia D1, su R2 y sin claves de SES, desplegado desde una rama `staging`. Es un cambio de configuración de Cloudflare y necesita aprobación expresa.
 - **Optimización de imágenes en el runtime:** se optimiza una vez al subir los ficheros.
 - **Analítica propia:** si se quiere algo, Cloudflare Web Analytics, que no usa cookies.
 
@@ -347,7 +347,7 @@ Regla para todos: el PR que cambia algo de esto actualiza el documento en el mis
 1. ~~¿Está aprobada V3?~~ **Sí: V3 se cerró el 23 nov 2026 para implementar la landing.** El PR 1.1 puede empezar.
 2. ¿Qué piezas de `grabados/nuevos/` están elegidas? Se pasan a `public/` en el PR 0.1 y el resto se queda ignorado.
 3. ¿Qué contiene hoy en producción `event_content.tracks` y `sponsors`? Si hay datos, el PR 1.2 los copia a las tablas nuevas a mano desde el admin, sin tocar la base de producción desde local.
-4. ¿Qué plan de Resend tenemos y cuál es su límite por segundo? Decide cómo se reparte el envío al abrir la inscripción.
+4. ~~¿Qué plan de Resend tenemos?~~ Resuelto (10 dic 2026): pasamos a Amazon SES, con 14 correos por segundo y 50.000 al día. Falta decidir cómo se reparte el envío al abrir la inscripción.
 5. ¿Plazos de borrado (31 mar para los CVs, 31 may para lo demás)? ¿Alguien de la UC3M tiene que validar el texto de privacidad?
 6. ¿Quién hace el check-in y con qué móviles? Si hay iPhones, la búsqueda manual será el camino principal.
 7. ¿Cuántas plazas se aceptan de más (la recomendación era unas 360 para 300) y cuántos días hay para confirmar?

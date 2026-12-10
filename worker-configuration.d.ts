@@ -10,7 +10,9 @@ interface __BaseEnv_CloudflareEnv {
 	ACCESS_AUD: "273f530cbfab52a539da9b4494ff2c1dc95fc043f874400f3ac76257f4186ec8";
 	ADMIN_EMAIL: "aisc.asoc@uc3m.es";
 	EMAIL_FROM: "HackUC3M <hola@hackuc3m.com>";
-	RESEND_API_KEY: string;
+	AWS_REGION: "eu-north-1";
+	AWS_ACCESS_KEY_ID: string;
+	AWS_SECRET_ACCESS_KEY: string;
 	WORKER_SELF_REFERENCE: Service<typeof import("./.open-next/worker").default>;
 }
 declare namespace Cloudflare {
@@ -24,7 +26,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "SITE_URL" | "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "ADMIN_EMAIL" | "EMAIL_FROM" | "RESEND_API_KEY">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "SITE_URL" | "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "ADMIN_EMAIL" | "EMAIL_FROM" | "AWS_REGION" | "AWS_ACCESS_KEY_ID" | "AWS_SECRET_ACCESS_KEY">> {}
 }
 declare module "*.txt" {
 	const value: string;
