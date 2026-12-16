@@ -2,8 +2,6 @@
 // Plantilla de las páginas de documento (Legal.dc.html del canvas): portada con esquineras y viñeta,
 // índice fijo al margen (plegable en móvil), apartados con numeral romano y glosa «En corto»,
 // florón entre apartados, remate y bloque de contacto. El texto sale de contenido/*.md.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { leerDocumento, type Bloque, type Documento, type Inline } from "@/lib/documento";
@@ -17,9 +15,9 @@ const VINETAS: Record<string, string> = {
   flor: "/grabados/agenda/flor.webp",
 };
 
-export function leer(nombre: string): Documento {
-  // Se lee en el build: las páginas de documento son estáticas.
-  const fuente = readFileSync(join(process.cwd(), "contenido", `${nombre}.md`), "utf8");
+// `fuente` es el markdown importado como texto (regla *.md en next.config.ts), no una ruta:
+// en el Worker no hay disco del que leer contenido/.
+export function leer(fuente: string, nombre: string): Documento {
   return leerDocumento(fuente, nombre);
 }
 
