@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   output: "standalone",
+  // El CSS va dentro del HTML: sin hojas que bloqueen el render, y las imágenes que pide el CSS
+  // (el gofrado del hero, que es el LCP) se descubren al leer el HTML.
+  experimental: {
+    inlineCss: true,
+  },
 };
 
 initOpenNextCloudflareForDev();
