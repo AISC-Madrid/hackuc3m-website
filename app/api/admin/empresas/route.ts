@@ -1,3 +1,5 @@
+import { bindings } from "@/lib/cloudflare";
+import { olvidarPortada } from "@/lib/cache-portada";
 import { authorized, sameOrigin } from "@/lib/admin";
 import { ETAPAS, erroresPublicacion, type Etapa } from "@/lib/empresas";
 import { confirmadas, crearEmpresa, leerTodo, publicar } from "@/lib/empresas-db";
@@ -36,5 +38,6 @@ export async function PUT(request: Request) {
   const error = erroresPublicacion(body.empresas, body.tracks, await confirmadas());
   if (error) return Response.json({ error }, { status: 400 });
   await publicar(body.empresas as never, body.tracks as never);
+  await olvidarPortada(request, await bindings());
   return Response.json({ guardado: true });
 }

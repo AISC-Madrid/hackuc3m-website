@@ -9,10 +9,11 @@ import Desplazamiento from "./desplazamiento";
 import "./globals.css";
 
 // next/font sirve las fuentes desde el propio dominio: no se llama a Google en tiempo de ejecución.
+// Sin cursiva: la landing no la usa (ver app/cursiva.ts).
 const ibarra = Ibarra_Real_Nova({
   variable: "--font-ibarra",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: "normal",
 });
 const brygada = Brygada_1918({
   variable: "--font-brygada",

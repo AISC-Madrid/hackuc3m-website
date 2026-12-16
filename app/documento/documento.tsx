@@ -5,6 +5,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { leerDocumento, type Bloque, type Documento, type Inline } from "@/lib/documento";
+import { ibarraConCursiva } from "../cursiva";
 import Pie from "../pie";
 import "./documento.css";
 
@@ -109,7 +110,7 @@ export default function PaginaDocumento({ doc, children }: { doc: Documento; chi
   const vineta = VINETAS[doc.vineta];
   if (!vineta) throw new Error(`Viñeta desconocida: ${doc.vineta}`);
   return (
-    <div className="pagina">
+    <div className={`pagina ${ibarraConCursiva.variable}`}>
       <a className="salto" href="#contenido">
         Saltar al contenido
       </a>
