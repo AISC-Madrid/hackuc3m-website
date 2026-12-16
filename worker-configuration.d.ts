@@ -4,6 +4,7 @@
 interface __BaseEnv_CloudflareEnv {
 	DB: D1Database;
 	MEDIA: R2Bucket;
+	CF_VERSION_METADATA: WorkerVersionMetadata;
 	ASSETS: Fetcher;
 	SITE_URL: "https://hackuc3m.com";
 	ACCESS_TEAM_DOMAIN: "winter-cloud-1122.cloudflareaccess.com";
