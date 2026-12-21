@@ -1,74 +1,59 @@
 /* eslint-disable @next/next/no-img-element */
 // Pie compartido (CompPie del canvas): lo usan la landing y las páginas de documento.
+// Una banda baja: organizadores y redes arriba; enlaces abajo, bajo las redes.
+
+// Para sumar un organizador basta otra línea; la fila tiene sitio para tres logos (también en móvil).
+const organizadores = [
+  { nombre: "AI Student Collective Madrid", href: "https://aiscmadrid.com", src: "/logos/aisc-lockup.png", ancho: 189, alto: 48 },
+  { nombre: "Universidad Carlos III de Madrid", href: "https://www.uc3m.es", src: "/logos/uc3m.png", ancho: 162, alto: 48 },
+];
+
+const redes = [
+  { nombre: "Instagram", href: "https://www.instagram.com/hackuc3m/", icono: "/logos/redes/instagram.svg" },
+  { nombre: "LinkedIn", href: "https://www.linkedin.com/company/hackuc3m/", icono: "/logos/redes/linkedin.svg" },
+  { nombre: "X", href: "https://x.com/hackuc3m", icono: "/logos/redes/x.svg" },
+];
+
 export default function Pie() {
   return (
     <footer className="pie">
       <span className="pie-verj" aria-hidden="true" />
       <span className="pie-filig" aria-hidden="true" />
-      <div className="wrap pie-cols">
-        <div>
-          <p className="lab" style={{ margin: "0 0 12px" }}>
-            Organiza
-          </p>
-          <div className="pie-logos">
-            <a href="https://aiscmadrid.com">
-              <img
-                src="/logos/aisc-lockup.png"
-                alt="AI Student Collective Madrid"
-                width={189}
-                height={48}
-                loading="lazy"
-              />
-            </a>
-            <a href="https://www.uc3m.es">
-              <img
-                src="/logos/uc3m.png"
-                alt="Universidad Carlos III de Madrid"
-                width={162}
-                height={48}
-                loading="lazy"
-              />
-            </a>
+      <div className="wrap pie-in">
+        <div className="pie-fila">
+          <div className="pie-org">
+            <p className="lab">Organizan</p>
+            <ul className="pie-logos">
+              {organizadores.map((o) => (
+                <li key={o.href}>
+                  <a href={o.href}>
+                    <img src={o.src} alt={o.nombre} width={o.ancho} height={o.alto} loading="lazy" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="pie-redes">
+            {redes.map((r) => (
+              <a key={r.nombre} href={r.href} className="red" aria-label={`${r.nombre} de HackUC3M`}>
+                <i className="gl" style={{ ["--src" as string]: `url(${r.icono})` }} />
+              </a>
+            ))}
           </div>
         </div>
-        <div className="pie-enlaces">
-          <a className="lnk" href="mailto:aisc.asoc@uc3m.es">
-            aisc.asoc@uc3m.es
-          </a>
-          <a className="lnk" href="/privacidad">
-            Privacidad
-          </a>
-          <a className="lnk" href="/codigo-de-conducta">
-            Código de conducta
-          </a>
+        <div className="pie-fila">
+          <nav className="pie-enlaces" aria-label="Contacto y textos legales">
+            <a className="lnk" href="mailto:aisc.asoc@uc3m.es">
+              aisc.asoc@uc3m.es
+            </a>
+            <a className="lnk" href="/privacidad">
+              Privacidad
+            </a>
+            <a className="lnk" href="/codigo-de-conducta">
+              Código de conducta
+            </a>
+          </nav>
         </div>
-        <div className="pie-redes">
-          <a
-            href="https://www.instagram.com/aisc_madrid/"
-            className="red"
-            aria-label="Instagram de AISC Madrid"
-          >
-            <i className="gl" style={{ ["--src" as string]: "url(/logos/redes/instagram.svg)" }} />
-          </a>
-          <a
-            href="https://www.linkedin.com/company/ai-student-collective-madrid"
-            className="red"
-            aria-label="LinkedIn de AISC Madrid"
-          >
-            <i className="gl" style={{ ["--src" as string]: "url(/logos/redes/linkedin.svg)" }} />
-          </a>
-        </div>
-      </div>
-      <div className="wrap pie-final">
-{/*         <p className="nota" style={{ margin: 0 }}>
-          Grabados de dominio público y CC0 · Wikimedia Commons y Rijksmuseum ·{" "}
-          <a className="lnk" href="/creditos">
-            Créditos
-          </a>
-        </p> */}
-        <a className="arriba" href="#">
-          Volver arriba <span className="gl manecilla" aria-hidden="true" />
-        </a>
       </div>
     </footer>
   );
