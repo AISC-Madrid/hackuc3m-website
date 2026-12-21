@@ -723,11 +723,11 @@ img {
   isolation: isolate;
   overflow: hidden;
   border-top: 1px solid var(--ink);
-  padding: 56px 0 48px;
+  padding: 28px 0 20px;
   /* Hasta que el pie se acerca no se calcula su contenido, y así las dos texturas (~330 KB) no se
      piden al abrir la página. `auto` recuerda la altura real una vez pintado. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 420px;
+  contain-intrinsic-size: auto 140px;
 }
 .pie-verj,
 .pie-filig {
@@ -749,43 +749,115 @@ img {
     no-repeat;
   mask: url(/grabados/tramas/filigrana.webp) 70% 40% / auto 140% no-repeat;
 }
-.pie-cols {
+/* Una banda baja, como la de aiscmadrid.com: organizadores | redes arriba y los enlaces debajo de
+   las redes. En móvil: logos, enlaces y redes. */
+.pie-in {
+  display: grid;
+  gap: 12px;
+}
+/* Cada fila reparte su propio ancho: así los logos no se apilan por culpa de los enlaces. */
+.pie-fila {
   display: flex;
   flex-wrap: wrap;
-  gap: 32px 48px;
   justify-content: space-between;
-  align-items: flex-start;
-  font-size: 16px;
-  color: var(--ink-soft);
+  align-items: center;
+  gap: 12px 32px;
+}
+.pie-org {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.pie-org .lab {
+  margin: 0;
 }
 .pie-logos {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  align-items: center;
+  gap: 12px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 .pie-logos a,
 .pie-logos img {
   display: block;
-  height: 48px;
+  height: 36px;
   width: auto;
-}
-.pie-enlaces {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
 }
 .pie-redes {
   display: flex;
-  gap: 12px;
+  margin-left: auto;
+  margin-right: -11px; /* el icono, no su zona táctil de 44 px, se alinea con el margen */
 }
-.pie-final {
+.pie-enlaces {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px 32px;
-  justify-content: space-between;
+  justify-content: flex-end;
+  margin-left: auto;
   align-items: center;
-  margin-top: 40px;
+  font: 400 14px/1.5 var(--mono);
+}
+/* Filete fino entre enlaces, como en un colofón. */
+.pie-enlaces a {
+  position: relative;
+}
+.pie-enlaces a + a {
+  margin-left: 29px;
+}
+.pie-enlaces a + a::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 0.2em;
+  bottom: 0.3em;
+  width: 1px;
+  background: var(--line);
+}
+@container (max-width: 600px) {
+  .pie {
+    padding: 28px 0 12px;
+  }
+  /* Móvil: logos, enlaces y redes, todo a la izquierda. */
+  .pie-fila {
+    display: contents;
+  }
+  .pie-in {
+    grid-template-areas:
+      "org"
+      "enlaces"
+      "redes";
+    gap: 16px;
+  }
+  .pie-org {
+    grid-area: org;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .pie-logos {
+    gap: 12px 16px;
+  }
+  .pie-logos a,
+  .pie-logos img {
+    height: 28px;
+  }
+  .pie-redes {
+    grid-area: redes;
+    margin: 0 0 0 -11px;
+  }
+  .pie-enlaces {
+    grid-area: enlaces;
+    justify-content: flex-start;
+    gap: 6px 20px;
+  }
+  .pie-enlaces a + a {
+    margin-left: 0;
+  }
+  .pie-enlaces a + a::before {
+    display: none;
+  }
 }
 .red {
   display: grid;
@@ -799,25 +871,7 @@ img {
   width: 22px;
   height: 22px;
 }
-/* «Volver arriba»: la manecilla girada señala hacia arriba y sube un poco al pasar el ratón. */
-.arriba {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  color: var(--plum-deep);
-  text-decoration: none;
-  font: italic 400 14px/1 var(--mono);
-}
-.arriba .gl {
-  margin: 0 -6px;
-  transform: rotate(-90deg);
-  transition: transform var(--t-fast) var(--ease-out);
-}
 @media (hover: hover) and (pointer: fine) {
-  .arriba:hover .gl {
-    transform: rotate(-90deg) translateX(4px);
-  }
   .red:hover {
     color: var(--plum);
   }
