@@ -3,14 +3,14 @@
 // Inscripción (prototipo del canvas «Inscripcion»). Móvil primero: la tarjeta se queda arriba como una ventana
 // que enseña la parte que se está rellenando; en ordenador cuelga a la derecha. Mientras se escribe, la
 // acreditación se va escribiendo sola.
-// ponytail: el envío todavía no sale de la página (simula 700 ms). Falta la API, la tabla y el correo de
-// confirmación, que dependen de cerrar el modelo de datos y la política de privacidad.
+// Se envía a /api/inscripcion, que repite las comprobaciones (lib/inscripcion.ts y lib/alta.ts).
 import Link from "next/link";
 import { Component, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { CURSOS, CV_MAX, errorDeCv, TALLAS, UC3M, usuario, type Errores as ErroresApi } from "@/lib/inscripcion";
 import Acreditacion from "./acreditacion";
 import { Icono } from "./iconos";
 
-const VACIO = { nombre: "", apellido1: "", apellido2: "", correo: "", carrera: "", curso: "", otra: false, universidad: "", texto: "", github: "", linkedin: "", talla: "", dieta: "", privacidad: false, conducta: false, compartir: false };
+const VACIO = { nombre: "", apellido1: "", apellido2: "", correo: "", carrera: "", curso: "", otra: false, universidad: "", texto: "", github: "", linkedin: "", talla: "", dieta: "", privacidad: false, conducta: false, permisoDieta: false, permisoCv: false };
 type Datos = typeof VACIO;
 type Clave = keyof Datos;
 type Errores = Partial<Record<Clave | "foto" | "cv", string>>;
@@ -23,6 +23,8 @@ type Estado = {
   archivo: string;
   cv: string;
   gh: { u: string; foto: string; txt: string };
+  fallo: string;
+  correoFallo: boolean;
   fase: "" | "enviando" | "ok";
   fiesta: number;
   entera: boolean;
@@ -32,18 +34,11 @@ type Estado = {
 
 // Perfil a partir de lo que se pegue o escriba: usuario, @usuario o enlace, aunque el dominio venga repetido.
 const PERFIL = {
-  github: { base: "github.com/", quita: /^.*github\.com\/+/i, vale: /^[a-z\d][a-z\d-]{0,38}$/i, err: "Ese enlace no parece un perfil de GitHub." },
-  linkedin: { base: "linkedin.com/in/", quita: /^.*linkedin\.com\/+in\/+/i, vale: /^[^\s/.:@]{3,100}$/, err: "Ese enlace no parece un perfil de LinkedIn." },
+  github: { base: "github.com/", err: "Ese enlace no parece un perfil de GitHub." },
+  linkedin: { base: "linkedin.com/in/", err: "Ese enlace no parece un perfil de LinkedIn." },
 };
 type Red = keyof typeof PERFIL;
 const esRed = (k: string): k is Red => k in PERFIL;
-function usuario(k: Red, txt: string) {
-  let u = txt.trim().replace(PERFIL[k].quita, "").replace(/^@/, "").split(/[/?#]/)[0];
-  try {
-    u = decodeURIComponent(u);
-  } catch {}
-  return PERFIL[k].vale.test(u) ? u : "";
-}
 const carga = (src: string) =>
   new Promise<string>((si, no) => {
     const i = new Image();
@@ -54,16 +49,14 @@ const carga = (src: string) =>
   });
 
 const CARRERAS = ["Ingeniería Informática", "Ciencia e Ingeniería de Datos", "Matemática Aplicada y Computación", "Ingeniería Robótica", "Ingeniería en Tecnologías de Telecomunicación", "Ingeniería Telemática", "Ingeniería de Sonido e Imagen", "Ingeniería Electrónica Industrial y Automática", "Ingeniería en Tecnologías Industriales", "Ingeniería Mecánica", "Ingeniería Eléctrica", "Ingeniería Biomédica", "Ingeniería Aeroespacial", "Ingeniería Física", "Administración de Empresas", "Economía", "Derecho", "Periodismo", "Comunicación Audiovisual"];
-const CURSOS = ["1.º", "2.º", "3.º", "4.º", "5.º o más", "Máster", "Doctorado"];
-const TALLAS = ["XS", "S", "M", "L", "XL", "XXL"];
 // Un punto del globo por apartado: está hecho cuando no le falta nada obligatorio; el de la foto, con foto o iniciales.
-const HITOS = ["nombre apellido1 correo", "carrera curso universidad", "texto github linkedin", "", "talla privacidad conducta"];
+const HITOS = ["nombre apellido1 correo", "carrera curso universidad", "texto github linkedin cv", "", "talla permisoDieta privacidad conducta"];
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const Manecilla = () => <span className="ar gl manecilla" aria-hidden="true" />;
 
 export default class Inscripcion extends Component<object, Estado> {
-  state: Estado = { d: { ...VACIO }, errs: {}, n: 0, paso: "nombre", foto: "", archivo: "", cv: "", gh: { u: "", foto: "", txt: "" }, fase: "", fiesta: 0, entera: false, ancho: 1440, alto: 900 };
+  state: Estado = { d: { ...VACIO }, errs: {}, n: 0, paso: "nombre", foto: "", archivo: "", cv: "", gh: { u: "", foto: "", txt: "" }, fallo: "", correoFallo: false, fase: "", fiesta: 0, entera: false, ancho: 1440, alto: 900 };
   raiz: HTMLDivElement | null = null;
   dlg: HTMLDialogElement | null = null;
   fin: HTMLHeadingElement | null = null;
@@ -71,7 +64,8 @@ export default class Inscripcion extends Component<object, Estado> {
   cuadro = 0;
   vuela = 0;
   tg?: ReturnType<typeof setTimeout>;
-  te?: ReturnType<typeof setTimeout>;
+  cv: File | null = null;
+  fotoSubida: Blob | null = null;
   meta = 0;
   sube?: number;
   manejan: Record<string, (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void> = {};
@@ -98,7 +92,6 @@ export default class Inscripcion extends Component<object, Estado> {
     cancelAnimationFrame(this.cuadro);
     cancelAnimationFrame(this.vuela);
     clearTimeout(this.tg);
-    clearTimeout(this.te);
   }
 
   medir = () => {
@@ -226,31 +219,62 @@ export default class Inscripcion extends Component<object, Estado> {
     if (!d.texto.trim()) e.texto = "Cuéntanos algo, aunque sea una frase.";
     if (d.github.trim() && !usuario("github", d.github)) e.github = PERFIL.github.err;
     if (d.linkedin.trim() && !usuario("linkedin", d.linkedin)) e.linkedin = PERFIL.linkedin.err;
+    if (!this.state.cv) e.cv = "Adjunta tu currículum en PDF.";
     if (!d.talla) e.talla = "Elige tu talla.";
+    if (d.dieta.trim() && !d.permisoDieta) e.permisoDieta = "Necesitamos tu permiso para guardar este dato.";
     if (!d.privacidad) e.privacidad = "Marca la casilla de privacidad para seguir.";
     if (!d.conducta) e.conducta = "Acepta el código de conducta para seguir.";
     return e;
   }
 
-  enviar = (e: FormEvent<HTMLFormElement>) => {
+  enviar = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (this.state.fase) return;
-    const errs = this.falta(this.state.d), k = Object.keys(errs)[0];
-    this.setState((s) => ({ errs, n: s.n + 1 }));
-    if (k) {
-      const c = e.currentTarget.querySelector<HTMLElement>(`[name="${k}"]`);
-      c?.focus({ preventScroll: true });
-      c?.scrollIntoView({ block: "center", behavior: quieto() ? "auto" : "smooth" });
+    const form = e.currentTarget, { d } = this.state;
+    if (this.senalar(form, this.falta(d))) return;
+    this.setState({ fase: "enviando" });
+    const f = new FormData();
+    for (const [k, v] of Object.entries(d)) if (v) f.set(k, v === true ? "on" : v);
+    f.set("universidad", d.otra ? d.universidad : UC3M);
+    f.set("website", (form.elements.namedItem("website") as HTMLInputElement).value);
+    f.set("cv", this.cv!);
+    const foto = this.fotoElegida();
+    f.set("foto", foto);
+    if (foto === "archivo") f.set("archivo", this.fotoSubida!, "foto.jpg");
+    let r: { errores?: ErroresApi; error?: string; correo?: boolean } = {}, ok = false;
+    try {
+      const res = await fetch("/api/inscripcion", { method: "POST", body: f });
+      ok = res.ok;
+      r = await res.json();
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      this.setState({ fase: "", fallo: r.errores ? "" : r.error || "No hemos podido enviar tu solicitud. Revisa la conexión y vuelve a intentarlo." });
+      if (r.errores) this.senalar(form, r.errores as Errores);
       return;
     }
-    this.setState({ fase: "enviando" });
-    this.te = setTimeout(() => {
-      this.setState({ fase: "ok", paso: "nombre" }, () => {
-        window.scrollTo(0, 0);
-        setTimeout(() => this.setState((s) => ({ fiesta: s.fiesta + 1 })), 120);
-      });
-    }, 700);
+    this.setState({ fase: "ok", paso: "nombre", correoFallo: !r.correo }, () => {
+      window.scrollTo(0, 0);
+      setTimeout(() => this.setState((s) => ({ fiesta: s.fiesta + 1 })), 120);
+    });
   };
+
+  // Marca los errores y lleva al primero en el orden de la página. Devuelve si había alguno.
+  senalar(form: HTMLFormElement, errs: Errores) {
+    this.setState((s) => ({ errs, n: s.n + 1, fallo: "" }));
+    const c = [...form.querySelectorAll<HTMLElement>("[name]")].find((x) => errs[x.getAttribute("name") as keyof Errores]);
+    c?.focus({ preventScroll: true });
+    c?.scrollIntoView({ block: "center", behavior: quieto() ? "auto" : "smooth" });
+    return Object.keys(errs).length > 0;
+  }
+
+  fotoElegida() {
+    const { foto, archivo, gh } = this.state;
+    if (foto === "iniciales") return "iniciales";
+    if (foto === "archivo" && archivo) return "archivo";
+    return gh.foto ? "github" : "iniciales";
+  }
 
   empezar = () => {
     const c = this.raiz!.querySelector<HTMLElement>("[name=nombre]");
@@ -260,17 +284,26 @@ export default class Inscripcion extends Component<object, Estado> {
     window.scrollTo({ top: window.scrollY + y, behavior: quieto() ? "auto" : "smooth" });
   };
 
-  elegirFoto = (e: ChangeEvent<HTMLInputElement>) => {
+  // Se reduce aquí: una foto de móvil pesa más del límite, y de paso pierde la ubicación que lleva dentro.
+  elegirFoto = async (e: ChangeEvent<HTMLInputElement>) => {
     const a = e.target.files?.[0];
     e.target.value = "";
     if (!a) return;
-    if (!/^image\//.test(a.type)) {
-      this.setState((s) => ({ errs: { ...s.errs, foto: "Ese archivo no es una imagen." }, n: s.n + 1 }));
-      return;
+    try {
+      const img = await createImageBitmap(a), k = Math.min(1, 1200 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      const x = c.getContext("2d")!;
+      // Un PNG con transparencia saldría negro en JPG.
+      x.fillStyle = getComputedStyle(this.raiz!).getPropertyValue("--cream");
+      x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      this.fotoSubida = await new Promise<Blob>((si, no) => c.toBlob((b) => (b ? si(b) : no(new Error("foto"))), "image/jpeg", 0.88));
+      this.setState((s) => ({ archivo: c.toDataURL("image/jpeg", 0.88), foto: "archivo", errs: { ...s.errs, foto: "" } }));
+    } catch {
+      this.setState((s) => ({ errs: { ...s.errs, foto: "No podemos abrir esa imagen. Prueba con un JPG o un PNG." }, n: s.n + 1 }));
     }
-    const l = new FileReader();
-    l.onload = () => this.setState((s) => ({ archivo: String(l.result), foto: "archivo", errs: { ...s.errs, foto: "" } }));
-    l.readAsDataURL(a);
   };
 
   elegirGh = () => {
@@ -289,18 +322,18 @@ export default class Inscripcion extends Component<object, Estado> {
     const a = e.target.files?.[0];
     e.target.value = "";
     if (!a) return;
-    const mal = !/\.pdf$/i.test(a.name) ? "El currículum tiene que ser un PDF." : a.size > 5e6 ? "El PDF pesa más de 5 MB." : "";
+    const mal = a.size > CV_MAX || /\.pdf$/i.test(a.name) ? errorDeCv(a.size, "application/pdf") : errorDeCv(a.size, null);
+    if (!mal) this.cv = a;
     this.setState((s) => ({ cv: mal ? s.cv : a.name, errs: { ...s.errs, cv: mal }, n: s.n + 1 }));
   };
 
-  quitarCv = () => this.setState((s) => ({ cv: "", d: { ...s.d, compartir: false } }));
+  quitarCv = () => {
+    this.cv = null;
+    this.setState({ cv: "" });
+  };
   abrir = () => this.setState({ entera: true }, () => this.dlg && !this.dlg.open && this.dlg.showModal());
   cerrar = () => this.dlg?.close();
   cerrada = () => this.setState({ entera: false });
-  reiniciar = () => {
-    this.fin = null;
-    this.setState({ fase: "" }, () => window.scrollTo(0, 0));
-  };
 
   render() {
     const s = this.state, d = s.d, movil = s.ancho <= 820;
@@ -311,10 +344,10 @@ export default class Inscripcion extends Component<object, Estado> {
     const gh = s.gh.foto;
     const foto = s.foto === "iniciales" ? "" : s.foto === "archivo" && s.archivo ? s.archivo : gh;
     const usaGh = !!gh && foto === gh;
-    const nErr = Object.keys(s.errs).filter((k) => s.errs[k as keyof Errores] && k !== "cv" && k !== "foto").length;
+    const nErr = Object.keys(s.errs).filter((k) => s.errs[k as keyof Errores]).length;
     const ev = Math.min(1, s.ancho / 420), modo = s.paso === "nombre" ? "nombre" : s.paso === "foto" ? "foto" : "tira";
     const falta = this.falta(d);
-    const hitos = HITOS.map((h) => (h ? !h.split(" ").some((k) => falta[k as Clave]) : !!foto || s.foto === "iniciales"));
+    const hitos = HITOS.map((h) => (h ? !h.split(" ").some((k) => falta[k as keyof Errores]) : !!foto || s.foto === "iniciales"));
     const tarjeta = { nombre: d.nombre.trim(), apellido: ape, foto, iniciales: ini };
     const rellenando = s.fase !== "ok";
 
@@ -362,7 +395,7 @@ export default class Inscripcion extends Component<object, Estado> {
         <p className="err-msg">{err(k)}</p>
       </div>
     );
-    const casilla = (k: "privacidad" | "conducta", contenido: ReactNode) => (
+    const casilla = (k: "privacidad" | "conducta" | "permisoDieta" | "permisoCv", contenido: ReactNode) => (
       <div className={cls(k)}>
         <label className="chk sac">
           <input type="checkbox" name={k} checked={d[k]} onChange={this.on(k)} />
@@ -519,7 +552,7 @@ export default class Inscripcion extends Component<object, Estado> {
                         <div className={cls("cv")}>
                           <p className="lab" style={{ margin: "0 0 10px" }}>
                             <Icono n="cv" />
-                            Currículum · opcional
+                            Currículum
                           </p>
                           <div className="fila-a sac">
                             <label className="adj">
@@ -590,22 +623,23 @@ export default class Inscripcion extends Component<object, Estado> {
                             {lab("dieta", "Dieta o alergias")}
                             <input type="text" name="dieta" autoComplete="off" maxLength={200} placeholder="opcional" value={d.dieta} onChange={this.on("dieta")} />
                           </label>
+                          {d.dieta.trim() && <div className="aparece">{casilla("permisoDieta", "La organización puede usar este dato para la comida del evento.")}</div>}
                         </div>
                         <div>
                           {casilla("privacidad", <>He leído la <a className="lnk" href="/privacidad">política de privacidad</a></>)}
                           {casilla("conducta", <>Acepto el <a className="lnk" href="/codigo-de-conducta">código de conducta</a></>)}
-                          {s.cv && (
-                            <label className="chk aparece">
-                              <input type="checkbox" name="compartir" checked={d.compartir} onChange={this.on("compartir")} />
-                              <span className="caja" aria-hidden="true" />
-                              <span>Podéis pasar mi currículum a las empresas (opcional)</span>
-                            </label>
-                          )}
+                          {casilla("permisoCv", "La empresa del track que elija puede ver mi perfil y mi currículum cuando ya haya ganador. Es opcional y no afecta a mi plaza.")}
                         </div>
+                      </div>
+                      <div className="trampa" aria-hidden="true">
+                        <label>
+                          Deja este campo vacío
+                          <input name="website" tabIndex={-1} autoComplete="off" />
+                        </label>
                       </div>
                       <div className="enviar">
                         <p className="err-msg" role="alert">
-                          {nErr ? (nErr === 1 ? "Falta una cosa por revisar." : `Faltan ${nErr} cosas por revisar.`) : ""}
+                          {s.fallo ? s.fallo : nErr ? (nErr === 1 ? "Falta una cosa por revisar." : `Faltan ${nErr} cosas por revisar.`) : ""}
                         </p>
                         <button type="submit" className="btn b1" disabled={s.fase === "enviando"}>
                           {s.fase === "enviando" ? "Enviando…" : "Enviar solicitud"} <Manecilla />
@@ -624,13 +658,17 @@ export default class Inscripcion extends Component<object, Estado> {
                     Gracias, {tarjeta.nombre}.
                   </h2>
                   <p className="p">
-                    Te hemos escrito a <strong>{d.correo.trim()}</strong>. Abre el correo y confirma tu solicitud.
+                    {s.correoFallo ? (
+                      <>Tu solicitud está guardada, pero no hemos podido escribirte a <strong>{d.correo.trim()}</strong>.</>
+                    ) : (
+                      <>Te hemos escrito a <strong>{d.correo.trim()}</strong>. Desde ese correo puedes ver tu solicitud y corregirla hasta que la revisemos.</>
+                    )}
                   </p>
                   <div className="sello-r">Recibida</div>
                   <div className="otra">
-                    <button type="button" className="lbtn" onClick={this.reiniciar}>
-                      <span>Volver al formulario</span>
-                    </button>
+                    <Link href="/" className="lnk">
+                      Volver a la web
+                    </Link>
                   </div>
                 </section>
               )}

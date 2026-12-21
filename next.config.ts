@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
 };
 
-initOpenNextCloudflareForDev();
+// BASE_LOCAL: usar en local la base y los archivos de hackuc3m-internal (README).
+initOpenNextCloudflareForDev(process.env.BASE_LOCAL ? { persist: { path: process.env.BASE_LOCAL } } : undefined);
 
 export default nextConfig;

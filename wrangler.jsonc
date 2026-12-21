@@ -26,11 +26,15 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Logos de empresas (y, más adelante, CVs). Privado: se sirve por /media/[key].
+  // MEDIA: logos de empresas, por /media/[key]. ARCHIVOS: CV y fotos de la inscripción; solo se leen desde hackuc3m-internal.
   "r2_buckets": [
     {
       "binding": "MEDIA",
       "bucket_name": "hackuc3m-media"
+    },
+    {
+      "binding": "ARCHIVOS",
+      "bucket_name": "hackuc3m-privado"
     }
   ],
   "vars": {
@@ -39,7 +43,9 @@
     "ACCESS_AUD": "273f530cbfab52a539da9b4494ff2c1dc95fc043f874400f3ac76257f4186ec8",
     "ADMIN_EMAIL": "aisc.asoc@uc3m.es",
     "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>",
-    "AWS_REGION": "eu-north-1"
+    "AWS_REGION": "eu-north-1",
+    "INSCRIPCION_ABIERTA": "no",
+    "INTERNA_URL": ""
   },
   "observability": {
     "enabled": true
@@ -74,6 +80,10 @@
       {
         "binding": "MEDIA",
         "bucket_name": "hackuc3m-media-preview"
+      },
+      {
+        "binding": "ARCHIVOS",
+        "bucket_name": "hackuc3m-privado-preview"
       }
     ],
     "vars": {
@@ -82,7 +92,9 @@
       "ACCESS_AUD": "273f530cbfab52a539da9b4494ff2c1dc95fc043f874400f3ac76257f4186ec8",
       "ADMIN_EMAIL": "aisc.asoc@uc3m.es",
       "EMAIL_FROM": "HackUC3M <hola@hackuc3m.com>",
-      "AWS_REGION": "eu-north-1"
+      "AWS_REGION": "eu-north-1",
+      "INSCRIPCION_ABIERTA": "no",
+      "INTERNA_URL": ""
     }
   }
 }

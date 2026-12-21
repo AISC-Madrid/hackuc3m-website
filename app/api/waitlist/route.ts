@@ -3,6 +3,7 @@ import { bindings } from "@/lib/cloudflare";
 import { readContent } from "@/lib/content";
 import { emailConfigured, sendConfirmation } from "@/lib/email";
 import { sameOrigin } from "@/lib/admin";
+import { demasiados } from "@/lib/limite";
 import { etiquetaValida } from "@/lib/procedencia";
 
 export async function POST(request: Request) {
@@ -44,30 +45,11 @@ export async function POST(request: Request) {
         { error: "La lista de espera está cerrada." },
         { status: 409 },
       );
-    // Store a short-lived hash, never the visitor's raw IP.
-    const ip = request.headers.get("cf-connecting-ip") || "local";
-    const bucket = Math.floor(Date.now() / 600000);
-    const hash = await crypto.subtle.digest(
-      "SHA-256",
-      new TextEncoder().encode(`${ip}:${bucket}`),
-    );
-    const key = Array.from(new Uint8Array(hash), (b) =>
-      b.toString(16).padStart(2, "0"),
-    ).join("");
-    const now = Math.floor(Date.now() / 1000);
-    const rate = await env.DB.prepare(
-      "INSERT INTO signup_limits (key, expires_at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET requests = requests + 1 RETURNING requests",
-    )
-      .bind(key, now + 600)
-      .first<{ requests: number }>();
-    if (!rate || rate.requests > 60)
+    if (await demasiados(env.DB, request))
       return Response.json(
         { error: "Demasiados intentos. Vuelve a intentarlo en diez minutos." },
         { status: 429, headers: { "Retry-After": "600" } },
       );
-    await env.DB.prepare("DELETE FROM signup_limits WHERE expires_at < ?")
-      .bind(now)
-      .run();
     const row = await env.DB.prepare(
       "INSERT INTO waitlist (email, name, consent_version, referral) VALUES (?, ?, '2026-10-26', ?) ON CONFLICT(email) DO NOTHING RETURNING id",
     )
