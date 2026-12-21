@@ -400,6 +400,15 @@ img {
     font-size: 17px;
   }
 }
+/* Móviles estrechos (320–360 px): el nombre se metía debajo del botón. */
+@container (max-width: 374px) {
+  .marca {
+    gap: 6px;
+  }
+  .marca .mini {
+    font-size: 13px;
+  }
+}
 
 /* Formulario */
 .field {
