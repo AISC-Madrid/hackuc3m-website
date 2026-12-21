@@ -51,7 +51,7 @@ export async function crearInscripcion(db: D1Database, almacen: Pick<R2Bucket, "
   try {
     const cvKey = await subir("cv", cv);
     const fotoKey = typeof foto === "string" ? foto : await subir("foto", foto);
-    const permisos = ["privacidad", "conducta", ...(d.permisoDieta ? ["dieta"] : []), ...(d.permisoCv ? ["cv_empresa"] : [])];
+    const permisos = ["privacidad", "conducta", ...(d.permisoCv ? ["cv_empresa"] : [])];
     // Todo o nada: el batch de D1 es una transacción, y el correo único corta dos envíos a la vez.
     await db.batch([
       db.prepare("INSERT INTO personas (nombre, email) VALUES (?, ?)").bind([d.nombre, d.apellido1, d.apellido2].filter(Boolean).join(" "), email),

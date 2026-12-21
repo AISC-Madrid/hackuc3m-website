@@ -11,7 +11,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
 };
 
-// BASE_LOCAL: usar en local la base y los archivos de hackuc3m-internal (README).
-initOpenNextCloudflareForDev(process.env.BASE_LOCAL ? { persist: { path: process.env.BASE_LOCAL } } : undefined);
-
-export default nextConfig;
+export default async function config() {
+  const path = process.env.BASE_LOCAL;
+  // BASE_LOCAL: usar en local la base y los archivos de hackuc3m-internal (README). Hay que esperar: una petición
+  // que llegue antes abriría la base propia de esta web.
+  if (path) await initOpenNextCloudflareForDev({ persist: { path } });
+  else initOpenNextCloudflareForDev();
+  return nextConfig;
+}

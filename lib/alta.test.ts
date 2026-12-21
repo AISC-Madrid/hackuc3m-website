@@ -52,13 +52,13 @@ const altaDe = async (cambios?: Record<string, string | File>) => {
 
 test("guarda la inscripción con los permisos dados y ninguno más", async () => {
   const b = base();
-  assert.equal(await crearInscripcion(b.db, b.almacen, await altaDe({ dieta: "Vegana", permisoDieta: "on" })), true);
+  assert.equal(await crearInscripcion(b.db, b.almacen, await altaDe({ dieta: "Vegana" })), true);
   const i = b.sql.prepare("SELECT i.*, p.email FROM inscripciones i JOIN personas p ON p.id = i.persona_id").get();
   assert.equal(i.email, "ada@example.com");
   assert.equal(i.estado, "pendiente");
   assert.equal(i.foto, "iniciales");
   assert.ok(b.archivos.has(i.cv_key));
-  assert.deepEqual(b.sql.prepare("SELECT tipo FROM permisos ORDER BY id").all().map((p: { tipo: string }) => p.tipo), ["privacidad", "conducta", "dieta"]);
+  assert.deepEqual(b.sql.prepare("SELECT tipo FROM permisos ORDER BY id").all().map((p: { tipo: string }) => p.tipo), ["privacidad", "conducta"]);
 });
 
 test("un correo repetido no cambia nada ni deja archivos", async () => {
@@ -85,12 +85,11 @@ test("si la base falla no queda ni la persona ni el archivo", async () => {
   assert.equal(b.archivos.size, 0);
 });
 
-test("faltas: CV, permisos obligatorios, permiso de dieta y archivos que no son lo que dicen", async () => {
+test("faltas: CV, permisos obligatorios y archivos que no son lo que dicen", async () => {
   const claves = async (c: Record<string, string | File>) => Object.keys((await validarAlta(formulario(c))).errores ?? {});
   assert.deepEqual(await claves({ cv: "" }), ["cv"]);
   assert.deepEqual(await claves({ cv: new File(["MZ"], "cv.pdf") }), ["cv"]);
   assert.deepEqual(await claves({ privacidad: "", conducta: "" }), ["privacidad", "conducta"]);
-  assert.deepEqual(await claves({ dieta: "Celiaquía" }), ["permisoDieta"]);
   assert.deepEqual(await claves({ foto: "archivo", archivo: new File(["<svg>"], "yo.png") }), ["foto"]);
   assert.deepEqual(await claves({ correo: "ada@" }), ["correo"]);
 });

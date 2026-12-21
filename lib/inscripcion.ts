@@ -21,13 +21,13 @@ export type Estado = keyof typeof ESTADOS;
 export const DECISIONES = ["aceptada", "espera", "rechazada", "pendiente"] as const satisfies Estado[];
 export type Decision = (typeof DECISIONES)[number];
 
-/** Todo hasta que la organización revisa; después, talla, dieta y permisos; sin plaza posible, nada. */
+/** Todo hasta que la organización revisa; después, talla, dieta y permiso del CV; sin plaza posible, nada. */
 export function editable(estado: Estado): "todo" | "parte" | "nada" {
   if (estado === "pendiente") return "todo";
   return estado === "rechazada" || estado === "cancelada" ? "nada" : "parte";
 }
 
-export type DatosParte = { talla: string; dieta: string; permisoDieta: boolean; permisoCv: boolean };
+export type DatosParte = { talla: string; dieta: string; permisoCv: boolean };
 export type DatosTodo = DatosParte & {
   nombre: string;
   apellido1: string;
@@ -64,15 +64,11 @@ export function validarParte(f: FormData): { datos: DatosParte; errores: Errores
   const datos = {
     talla: linea(f, "talla"),
     dieta: linea(f, "dieta"),
-    permisoDieta: f.get("permisoDieta") === "on",
     permisoCv: f.get("permisoCv") === "on",
   };
   const errores: Errores = {};
   if (!TALLAS.includes(datos.talla)) errores.talla = "Elige tu talla.";
   if (datos.dieta.length > 200) errores.dieta = "Resúmelo en 200 caracteres.";
-  else if (datos.dieta && !datos.permisoDieta) errores.permisoDieta = "Necesitamos tu permiso para guardar este dato.";
-  // Sin dato no hay nada que autorizar.
-  if (!datos.dieta) datos.permisoDieta = false;
   return { datos, errores };
 }
 

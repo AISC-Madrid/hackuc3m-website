@@ -10,7 +10,7 @@ import { CURSOS, CV_MAX, errorDeCv, TALLAS, UC3M, usuario, type Errores as Error
 import Acreditacion from "./acreditacion";
 import { Icono } from "./iconos";
 
-const VACIO = { nombre: "", apellido1: "", apellido2: "", correo: "", carrera: "", curso: "", otra: false, universidad: "", texto: "", github: "", linkedin: "", talla: "", dieta: "", privacidad: false, conducta: false, permisoDieta: false, permisoCv: false };
+const VACIO = { nombre: "", apellido1: "", apellido2: "", correo: "", carrera: "", curso: "", otra: false, universidad: "", texto: "", github: "", linkedin: "", talla: "", dieta: "", privacidad: false, conducta: false, permisoCv: false };
 type Datos = typeof VACIO;
 type Clave = keyof Datos;
 type Errores = Partial<Record<Clave | "foto" | "cv", string>>;
@@ -50,7 +50,7 @@ const carga = (src: string) =>
 
 const CARRERAS = ["Ingeniería Informática", "Ciencia e Ingeniería de Datos", "Matemática Aplicada y Computación", "Ingeniería Robótica", "Ingeniería en Tecnologías de Telecomunicación", "Ingeniería Telemática", "Ingeniería de Sonido e Imagen", "Ingeniería Electrónica Industrial y Automática", "Ingeniería en Tecnologías Industriales", "Ingeniería Mecánica", "Ingeniería Eléctrica", "Ingeniería Biomédica", "Ingeniería Aeroespacial", "Ingeniería Física", "Administración de Empresas", "Economía", "Derecho", "Periodismo", "Comunicación Audiovisual"];
 // Un punto del globo por apartado: está hecho cuando no le falta nada obligatorio; el de la foto, con foto o iniciales.
-const HITOS = ["nombre apellido1 correo", "carrera curso universidad", "texto github linkedin cv", "", "talla permisoDieta privacidad conducta"];
+const HITOS = ["nombre apellido1 correo", "carrera curso universidad", "texto github linkedin cv", "", "talla privacidad conducta"];
 
 const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const Manecilla = () => <span className="ar gl manecilla" aria-hidden="true" />;
@@ -221,7 +221,6 @@ export default class Inscripcion extends Component<object, Estado> {
     if (d.linkedin.trim() && !usuario("linkedin", d.linkedin)) e.linkedin = PERFIL.linkedin.err;
     if (!this.state.cv) e.cv = "Adjunta tu currículum en PDF.";
     if (!d.talla) e.talla = "Elige tu talla.";
-    if (d.dieta.trim() && !d.permisoDieta) e.permisoDieta = "Necesitamos tu permiso para guardar este dato.";
     if (!d.privacidad) e.privacidad = "Marca la casilla de privacidad para seguir.";
     if (!d.conducta) e.conducta = "Acepta el código de conducta para seguir.";
     return e;
@@ -395,7 +394,7 @@ export default class Inscripcion extends Component<object, Estado> {
         <p className="err-msg">{err(k)}</p>
       </div>
     );
-    const casilla = (k: "privacidad" | "conducta" | "permisoDieta" | "permisoCv", contenido: ReactNode) => (
+    const casilla = (k: "privacidad" | "conducta" | "permisoCv", contenido: ReactNode) => (
       <div className={cls(k)}>
         <label className="chk sac">
           <input type="checkbox" name={k} checked={d[k]} onChange={this.on(k)} />
@@ -623,12 +622,11 @@ export default class Inscripcion extends Component<object, Estado> {
                             {lab("dieta", "Dieta o alergias")}
                             <input type="text" name="dieta" autoComplete="off" maxLength={200} placeholder="opcional" value={d.dieta} onChange={this.on("dieta")} />
                           </label>
-                          {d.dieta.trim() && <div className="aparece">{casilla("permisoDieta", "La organización puede usar este dato para la comida del evento.")}</div>}
                         </div>
                         <div>
                           {casilla("privacidad", <>He leído la <a className="lnk" href="/privacidad">política de privacidad</a></>)}
                           {casilla("conducta", <>Acepto el <a className="lnk" href="/codigo-de-conducta">código de conducta</a></>)}
-                          {casilla("permisoCv", "La empresa del track que elija puede ver mi perfil y mi currículum cuando ya haya ganador. Es opcional y no afecta a mi plaza.")}
+                          {casilla("permisoCv", "La empresa del track que elija puede ver mi perfil y mi currículum al concluir el evento. Es opcional y no afecta a mi plaza.")}
                         </div>
                       </div>
                       <div className="trampa" aria-hidden="true">
