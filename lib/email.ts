@@ -10,6 +10,28 @@ type Env = Awaited<ReturnType<typeof bindings>>;
 export const emailConfigured = (env: Env) =>
   Boolean(env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY);
 
+export async function enviarCorreo(env: Env, to: string, mensaje: { subject: string; text: string; html: string }) {
+  const aws = new AwsClient({
+    accessKeyId: env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+    region: env.AWS_REGION,
+    service: "ses",
+    retries: 0,
+  });
+  const response = await aws.fetch(sesEndpoint(env.AWS_REGION), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(sesBody({ from: env.EMAIL_FROM, to, replyTo: env.ADMIN_EMAIL, ...mensaje })),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok)
+    console.error("ses_send_failed", {
+      status: response.status,
+      type: response.headers.get("x-amzn-errortype"),
+    });
+  return response;
+}
+
 const now = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
 export async function sendConfirmation(id: number, email: string) {
@@ -24,34 +46,10 @@ export async function sendConfirmation(id: number, email: string) {
   if (!claimed) return false;
   let sent = false;
   try {
-    const aws = new AwsClient({
-      accessKeyId: env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
-      region: env.AWS_REGION,
-      service: "ses",
-      retries: 0,
-    });
-    const message = confirmationEmail(await readContent());
-    const response = await aws.fetch(sesEndpoint(env.AWS_REGION), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(
-        sesBody({
-          from: env.EMAIL_FROM,
-          to: email,
-          replyTo: env.ADMIN_EMAIL,
-          ...message,
-        }),
-      ),
-      signal: AbortSignal.timeout(8000),
-    });
+    const response = await enviarCorreo(env, email, confirmationEmail(await readContent()));
     sent = response.ok;
     if (!sent)
-      console.error("ses_send_failed", {
-        id,
-        status: response.status,
-        type: response.headers.get("x-amzn-errortype"),
-      });
+      console.error("waitlist_send_failed", { id });
     return sent;
   } finally {
     // Release the claim so the editor can retry it.

@@ -70,6 +70,23 @@ The editor API denies all access until configured. Create a Cloudflare Access se
 
 The editor publishes date, venue, introduction, tracks, sponsor names/links, FAQs and waitlist status. It exports waitlist membership as CSV in original signup order. Confirmed sponsors are rendered as text links until logo management is added.
 
+## Registration (closed)
+
+`/inscripcion` and `POST /api/inscripcion` save a registration and email its owner a personal link. Both are **off** unless `INSCRIPCION_ABIERTA` is `"si"` and `INTERNA_URL` is set (`wrangler.jsonc`): the page is a 404 and the API answers 409. This site only creates registrations; viewing, editing and reviewing them happens in [hackuc3m-internal](https://github.com/AISC-Madrid/hackuc3m-internal), which owns the tables (its `migrations/`). `lib/inscripcion.ts` is a copy of the file with the same name there: change both.
+
+If the email already has an account nothing is changed; its owner gets a 15-minute access link. The API answers the same in both cases. CVs and photos go to the private bucket `hackuc3m-privado` (binding `ARCHIVOS`), which this site never serves.
+
+To try the whole journey locally, run `npm run db:local` in `hackuc3m-internal`, start it on another port (`npx next dev -p 3001`), and here:
+
+```sh
+printf 'INSCRIPCION_ABIERTA=si\nINTERNA_URL=http://localhost:3001\n' > .dev.vars
+BASE_LOCAL=../hackuc3m-internal/.wrangler/state/v3 npm run dev
+```
+
+No email is sent: the link is printed in the terminal.
+
+**Before merging:** create the buckets `hackuc3m-privado` and `hackuc3m-privado-preview`, or the deploy fails. **Before opening:** apply the internal migrations to production, deploy the internal site, and publish the final legal texts (then update `VERSION_TEXTOS`).
+
 ## Amazon SES
 
 Email goes out through Amazon SES (API v2) in **eu-north-1** (Stockholm), from the AISC AWS account, which has production access there. **hackuc3m.com** is a verified SES identity with Easy DKIM and the custom MAIL FROM domain `mail.hackuc3m.com`; its three DKIM CNAMEs (DNS only, not proxied) and the `mail` MX and TXT records live in Cloudflare DNS.

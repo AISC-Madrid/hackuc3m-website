@@ -284,6 +284,7 @@ Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a códig
 - **3D:** con WebGL, Three.js (`colgante3d.js`, unos 150 KB comprimidos, que se piden solo cuando hay una tarjeta a la vista): cinta de tela con física, herraje de acero, cartulina de 15 px de radio con grueso, luz lateral y sombra en la pared. Es la única pieza con radio, sombra y brillo. Sin WebGL queda la versión en CSS.
 - **Movimiento:** la tarjeta cae con gravedad, se tensa la cinta y rebota una vez. Lo que cae acelera, y solo frena cuando algo lo sujeta. Con «reducir movimiento» aparece quieta.
 - **Lo que llevas:** desde 1000 px, un globo de 28 px sube por el margen izquierdo, dentro de la columna del formulario, con la cuerda en malva y un punto de 5 px por apartado, que se llena de ciruela cuando el apartado está completo. Por debajo, una barra de 4 px que se llena (bajo la tarjeta en móvil, bajo la barra superior en pantallas medias). Los dos miden el formulario, no la página.
+- **Permisos:** cada uno en su casilla y sin marcar. El del currículum dice quién lo ve y cuándo, y es opcional. El currículum es obligatorio.
 - **Envío:** «Enviar solicitud» y sello «Recibida». Los errores son los del sistema, con un resumen sobre el botón.
 
 ## 404

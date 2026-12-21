@@ -84,3 +84,23 @@ export function confirmationEmail(
 </html>`,
   };
 }
+
+// Correo de la inscripción. Mínimo a propósito: su diseño está por hacer (DESIGN.md › Emails).
+export function inscripcionEmail(url: string, nueva: boolean) {
+  const titulo = nueva ? "Hemos recibido tu solicitud." : "Ya tienes una solicitud con este correo.";
+  const cuerpo = nueva
+    ? "Desde aquí puedes verla y corregirla hasta que la revisemos."
+    : "No hemos cambiado nada. Desde aquí puedes verla y, si aún no la hemos revisado, corregirla.";
+  const pie = `El enlace es personal, sirve una sola vez y caduca en ${nueva ? "7 días" : "15 minutos"}. Recibir la solicitud no confirma una plaza. Si no has sido tú, escribe a aisc.asoc@uc3m.es.`;
+  return {
+    subject: nueva ? "Hemos recibido tu solicitud · HackUC3M ’27" : "Tu solicitud · HackUC3M ’27",
+    text: `${titulo}\n\n${cuerpo}\n\n${url}\n\n${pie}\n\nAISC Madrid`,
+    html: `<!doctype html>
+<html lang="es"><body style="margin:0;padding:40px 24px;background-color:#f3f0df;color:#2c1425;font-family:${serif};font-size:18px;line-height:28px;">
+  <h1 style="margin:0 0 16px;font-size:34px;line-height:40px;font-weight:400;">${titulo}</h1>
+  <p style="margin:0 0 24px;">${cuerpo}</p>
+  <p style="margin:0 0 24px;"><a href="${url}" style="display:inline-block;padding:14px 24px;background-color:#7e3a6b;color:#f3f0df;text-decoration:none;">Ver mi solicitud</a></p>
+  <p style="margin:0;font-size:15px;line-height:23px;color:#705f64;">${pie}</p>
+</body></html>`,
+  };
+}
