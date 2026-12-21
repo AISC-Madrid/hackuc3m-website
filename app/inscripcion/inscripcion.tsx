@@ -555,7 +555,7 @@ export default class Inscripcion extends Component<object, Estado> {
                           </p>
                           <div className="fila-a sac">
                             <label className="adj">
-                              <input type="file" name="cv" accept="application/pdf,.pdf" onChange={this.elegirCv} aria-describedby="e-cv" />
+                              <input type="file" name="cv" accept="application/pdf,.pdf" onChange={this.elegirCv} aria-describedby="e-cv p-cv" />
                               <span className="btn b2">{s.cv ? "Cambiar PDF" : "Adjuntar PDF"}</span>
                             </label>
                             {s.cv ? (
@@ -572,6 +572,7 @@ export default class Inscripcion extends Component<object, Estado> {
                             )}
                           </div>
                           <p className="err-msg" id="e-cv">{err("cv")}</p>
+                          <p className="pista" id="p-cv">En el evento lo verá quien escanee tu acreditación, junto a tu GitHub y tu LinkedIn.</p>
                         </div>
                       </div>
                     </section>
