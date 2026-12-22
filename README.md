@@ -15,7 +15,7 @@ The public page is `/`, the editor is `/admin`, and the document pages are `/pri
 
 ## Structure and design
 
-- `app/(landing)/`: the landing ("Los Ilustrados"), one component per section plus `landing.css` and `datos.ts` (agenda, figures and prize, not yet editable from the admin; tracks and companies live in D1 (`companies`, `company_roles`, `tracks`, migration `0002_empresas.sql`) and are shuffled on every request).
+- `app/(landing)/`: the landing ("Los Ilustrados"), one component per section plus `landing.css` and `datos.ts` (agenda, figures and prize, not yet editable from the admin; tracks and companies live in D1 (`companies`, `company_roles`, `tracks`, migration `0002_empresas.sql`) and are shuffled each time the home page is rendered; see «Home page cache» below).
 - `app/globals.css`: design tokens in `:root` and the shared components and micro-animations. Plain CSS, no Tailwind. `app/pie.tsx` is the shared footer; `app/interior.css` keeps the 404 styles; the organiser panel lives in `app/admin/` with its own `admin.css`.
 - Document pages (`/privacidad`, `/codigo-de-conducta`, `/creditos`) share the template in `app/documento/`. Their text is Markdown in `contenido/*.md` (header, `##` sections, `>` margin note, `###`, lists, `**bold**`, links, `---` fleuron; see `lib/documento.ts`), read at build time, so the pages are static. `/creditos` is generated from `assets/creditos.json`.
 - `public/grabados/`, `public/campus/`, `public/logos/`: engravings, skyline and logos served by the site. Every file in `public/grabados/` needs an entry in `assets/creditos.json` (`npm test` checks it).
@@ -59,6 +59,11 @@ That command applies the branch's migrations to the preview database (via `wrang
 Merge reviewed changes to `main`; Cloudflare then builds and deploys that commit. Disconnect the old Vercel deployment as part of the platform cutover so there is one production deployment path. Connecting GitHub, configuring the native build, changing DNS, and disconnecting Vercel are dashboard setup steps, not changes performed by a local deploy command.
 
 ## Cloudflare
+
+### Home page cache
+
+`worker.ts` is the Worker entry point (`main` in `wrangler.jsonc`): it wraps the one OpenNext generates and keeps the home page HTML in Cloudflare's Cache API for 60 seconds (`lib/cache-portada.ts`), so most visits skip rendering and D1. Only `GET /` without a query string or RSC header is cached. The cache key includes the deployed version (`CF_VERSION_METADATA` binding), so a deploy never serves HTML that points to old JavaScript chunks. Publishing from the editor deletes the copy in the data centre it is published from; other data centres refresh within 60 seconds. Tracks and the logo band are therefore reshuffled every 60 seconds instead of on every visit. The Cache API does nothing on `workers.dev`, so previews always render. `/media/<key>` is cached the same way, without expiry, because its keys never change.
+
 
 The project is configured for the AISC Cloudflare account (`aisc.asoc@uc3m.es`). The `hackuc3m` D1 database is already created in Western Europe. Version database changes in `migrations/`; the Cloudflare deploy command applies them. Generate binding types after changing configuration with `npm run cf:typegen`. Use `npm run build:cloudflare` to validate locally and `npm run preview` for the local Workers runtime. Local development and review must not modify production.
 

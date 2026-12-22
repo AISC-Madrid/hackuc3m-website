@@ -224,7 +224,7 @@ La norma es el tablero Microanimaciones; aquí está resumida.
 
 - Servidos desde `public/grabados/{vinetas,tramas,esquinas,laminas,signos,agenda}/`, `public/campus/` (skyline) y `public/logos/`.
 - Cada fichero de `public/grabados/` tiene su entrada en `assets/creditos.json` (`fichero`, `titulo`, `autor`, `fuente`, `licencia`); `npm test` falla si falta.
-- Se optimizan una vez al subirlos (WebP para PNG grandes, `svgo` para SVG de potrace), sin optimización en el runtime. `<img>` con `width` y `height`, y `loading="lazy"` por debajo del pliegue.
+- Se optimizan una vez al subirlos (WebP para PNG grandes, `svgo` para SVG de potrace), sin optimización en el runtime. `<img>` con `width` y `height`, y `loading="lazy"` por debajo del pliegue, salvo las que se descubren con una animación al entrar (lámina del manifiesto, cartela del premio): esas van sin `lazy` y con `fetchpriority="low"`, porque en móvil la diferida llegaba después de la animación y aparecían de golpe.
 - Logos de empresa de relleno (Meta, Apple…) no se publican: un hueco sin logo es mejor que una marca que no participa.
 
 ## Accesibilidad

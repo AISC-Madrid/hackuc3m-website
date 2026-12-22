@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-15T12:00:00.000Z",
+  "generatedAt": "2026-12-21T12:00:00.000Z",
   "title": "Design System: HackUC3M · Los Ilustrados",
   "extensions": {
     "colorMeta": {
@@ -363,6 +363,11 @@
         "name": "The Press Motion Rule",
         "body": "--t-fast, --t-mid, --t-slow with --ease-out / --ease-io; scroll-linked motion only in CSS and only once.",
         "section": "motion"
+      },
+      {
+        "name": "The Reveal Loading Rule",
+        "body": "Images below the fold use loading=\"lazy\", except those uncovered by an entry animation (manifesto plate, prize cartouche): no lazy, fetchpriority=\"low\", so they never pop in after their animation on mobile.",
+        "section": "imagery"
       }
     ],
     "dos": [

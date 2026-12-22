@@ -400,6 +400,15 @@ img {
     font-size: 17px;
   }
 }
+/* Móviles estrechos (320–360 px): el nombre se metía debajo del botón. */
+@container (max-width: 374px) {
+  .marca {
+    gap: 6px;
+  }
+  .marca .mini {
+    font-size: 13px;
+  }
+}
 
 /* Formulario */
 .field {
@@ -715,6 +724,10 @@ img {
   overflow: hidden;
   border-top: 1px solid var(--ink);
   padding: 56px 0 48px;
+  /* Hasta que el pie se acerca no se calcula su contenido, y así las dos texturas (~330 KB) no se
+     piden al abrir la página. `auto` recuerda la altura real una vez pintado. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 .pie-verj,
 .pie-filig {

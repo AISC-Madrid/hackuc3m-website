@@ -1,3 +1,4 @@
+import { olvidarPortada } from "@/lib/cache-portada";
 import { readLimitedText } from "@/lib/request";
 import { authorized, sameOrigin } from "@/lib/admin";
 import { readContent } from "@/lib/content";
@@ -44,5 +45,6 @@ export async function PUT(request: Request) {
   )
     .bind(JSON.stringify(content))
     .run();
+  await olvidarPortada(request, await bindings());
   return Response.json({ saved: true });
 }

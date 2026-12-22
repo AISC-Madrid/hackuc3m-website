@@ -120,7 +120,7 @@ classDiagram
 
 ## Reglas
 
-- **Orden al azar:** la landing baraja los tracks y la cinta en cada petición (la página ya es dinámica). Los numerales 01–06 son la posición en pantalla, no un dato.
+- **Orden al azar:** la landing baraja los tracks y la cinta cada vez que se renderiza la portada; como `worker.ts` la guarda 60 s en la caché de Cloudflare, el orden cambia como mucho cada minuto. Los numerales 01–06 son la posición en pantalla, no un dato.
 - Una empresa tiene **como mucho un track** por ahora (pregunta abierta 8 del plan). El modelo admite varios; si hacen falta, la landing los agrupa.
 - Una persona puede ser **jurado de varios tracks**, pero no del de su propia empresa.
 - **Solo una empresa confirmada puede tener track.** El selector del track no ofrece las que están en conversación, para no anunciar en la web un patrocinador que todavía no lo es.

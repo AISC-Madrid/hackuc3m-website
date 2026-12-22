@@ -29,7 +29,7 @@ export async function leerTodo(): Promise<{ empresas: Empresa[]; tracks: Track[]
   };
 }
 
-// Landing: tracks y cinta, barajados en cada petición (la página ya es dinámica).
+// Landing: tracks y cinta, barajados en cada render de la portada (worker.ts la cachea 60 s).
 export async function leerWeb(): Promise<{ tracks: TrackWeb[]; cinta: LogoWeb[] }> {
   const { empresas, tracks } = await leerTodo();
   const porId = new Map(empresas.map((e) => [e.id, e]));

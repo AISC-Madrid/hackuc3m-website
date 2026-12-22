@@ -2,6 +2,7 @@
 // Landing V3 «Los Ilustrados». Las imágenes van con <img> normal: la optimización de next/image en
 // Workers pediría Cloudflare Images, y los ficheros ya se optimizan al subirlos.
 import type { CSSProperties } from "react";
+import { preload } from "react-dom";
 import type { LogoWeb, TrackWeb } from "@/lib/empresas";
 import type { EventContent } from "@/lib/event";
 import Pie from "../pie";
@@ -31,6 +32,9 @@ function Leer({ texto }: { texto: string }) {
 
 // Tracks y cinta llegan ya barajados (lib/empresas-db.ts): no hay orden porque todas las empresas pagan lo mismo.
 export default function Landing({ event, tracks, cinta: empresasCinta }: { event: EventContent; tracks: TrackWeb[]; cinta: LogoWeb[] }) {
+  // El gofrado del hero es el LCP, pero va como máscara CSS: sin precarga no se pide hasta leer el CSS.
+  // `mask` pide la imagen en modo CORS: la precarga tiene que ir igual o el navegador la descarga dos veces.
+  preload("/logos/gofrado.webp", { as: "image", fetchPriority: "high", crossOrigin: "anonymous" });
   const cinta = Array.from({ length: Math.max(1, Math.ceil(6 / Math.max(1, empresasCinta.length))) }, () => empresasCinta).flat();
   return (
     <div className="pagina v3">
@@ -109,11 +113,11 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           <div className="wrap mani">
             <figure className="lamina">
               <img
-                src="/grabados/laminas/globo-aranjuez.jpg"
+                src="/grabados/laminas/globo-aranjuez.webp"
                 alt="Globo Montgolfier elevándose sobre el público en los jardines de Aranjuez, óleo de Antonio Carnicero (1784)"
                 width={920}
                 height={920}
-                loading="lazy"
+                fetchPriority="low"
               />
               <figcaption className="nota">Carnicero, 1784 · Aranjuez, tras el globo de Agustín de Betancourt</figcaption>
             </figure>
@@ -173,7 +177,7 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           <div className="premio">
             <div className="wrap">
               <div className="cartela-m">
-                <img src="/grabados/vinetas/cartela-simetrica.webp" alt="" width={772} height={861} loading="lazy" />
+                <img src="/grabados/vinetas/cartela-simetrica.webp" alt="" width={772} height={861} fetchPriority="low" />
                 <Moneda />
               </div>
               <div className="premio-t">
