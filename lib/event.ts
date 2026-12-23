@@ -74,7 +74,7 @@ export const initialContent: EventContent = {
     {
       question: "¿Qué retos habrá?",
       answer:
-        "Ya hay varios retos confirmados. Publicaremos los tracks, las empresas participantes y todos los detalles aquí antes de abrir las inscripciones.",
+        "Cada reto lo propone una empresa y se presenta el día del evento. Publicaremos los tracks y las empresas participantes aquí antes de abrir las inscripciones.",
     },
     {
       question: "¿Cómo puede participar mi empresa?",

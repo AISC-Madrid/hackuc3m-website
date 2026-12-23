@@ -183,7 +183,7 @@ Reglas:
 - Secciones con 140 px de aire (96 en móvil). Barra superior de 77 px (`--hdr`).
 - Composición: alternar secciones ceremoniosas centradas (hero, premio) con secciones editoriales alineadas a la izquierda (`.split`: titular estrecho a la izquierda, contenido ancho a la derecha).
 - Índices tipográficos en lugar de tarjetas: tracks en columnas con filete vertical, agenda en fila de momentos, preguntas en lista con filete.
-- **Track sin anunciar:** con empresa y sin título, isologo, numeral, logo, «Track por anunciar» y «El reto de {empresa}, muy pronto.». Sin empresa, la misma columna sobre papel: etiqueta «Empresa por anunciar», numeral, interrogación negra, como los logos (`signos/interrogacion.svg`), en el cuadro del logo, «Track por anunciar» y «Muy pronto.»; van detrás de los confirmados. Sin tramas ni desenfoque. Todas las columnas miden lo mismo, con el mismo relleno (`--pc`), y sus filetes caen a la misma altura (subgrid). Componente `app/(landing)/columna-track.tsx`, compartido con la vista previa del panel.
+- **Track sin anunciar:** con empresa y sin título, isologo, numeral, logo, «Track por anunciar» y «El reto se presenta el día del evento.». Sin empresa, la misma columna sobre papel: etiqueta «Empresa por anunciar», numeral, interrogación negra, como los logos (`signos/interrogacion.svg`), en el cuadro del logo, «Track por anunciar» y «Muy pronto.»; van detrás de los confirmados. Sin tramas ni desenfoque. Todas las columnas miden lo mismo, con el mismo relleno (`--pc`), y sus filetes caen a la misma altura (subgrid). Componente `app/(landing)/columna-track.tsx`, compartido con la vista previa del panel.
 
 ## Formas y profundidad
 
