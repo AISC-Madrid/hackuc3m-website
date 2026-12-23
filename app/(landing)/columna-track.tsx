@@ -43,7 +43,7 @@ function Columna({ n, track }: { n: number; track: TrackWeb }) {
         <span className="logo">{empresa.isotipo && <img src={empresa.isotipo} alt="" />}</span>
       </div>
       <h3 className="t">{titulo || "Track por anunciar"}</h3>
-      <p className="s">{reto || (titulo ? "Publicaremos el reto antes de abrir las inscripciones." : `El reto de ${empresa.nombre}, muy pronto.`)}</p>
+      <p className="s">{reto || "El reto se presenta el día del evento."}</p>
     </li>
   );
 }

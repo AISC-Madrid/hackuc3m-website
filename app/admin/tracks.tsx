@@ -149,7 +149,7 @@ export default function Tracks({ empresas, tracks, setTracks, sel, elegir }: Pro
                     <span className="adm-ayuda">{t.reto.length} / 600</span>
                   </label>
                   <span className="adm-fld">
-                    <textarea id="t-reto" value={t.reto} maxLength={600} placeholder="Vacío: «Publicaremos el reto antes de abrir las inscripciones.»" onChange={(ev) => set({ reto: ev.target.value })} />
+                    <textarea id="t-reto" value={t.reto} maxLength={600} placeholder="Vacío: «El reto se presenta el día del evento.». Lo que escribas aquí sale en la web al publicar." onChange={(ev) => set({ reto: ev.target.value })} />
                   </span>
                 </div>
               </div>
