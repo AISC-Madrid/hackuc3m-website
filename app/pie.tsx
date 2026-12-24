@@ -2,11 +2,10 @@
 // Pie compartido (CompPie del canvas): lo usan la landing y las páginas de documento.
 // Una banda baja: organizadores y redes arriba; enlaces abajo, bajo las redes.
 
-// Para sumar un organizador basta otra línea; en móvil, el tercero baja a una segunda fila.
+// Para sumar un organizador basta otra línea; en móvil, un tercero baja a una segunda fila.
 const organizadores = [
   { nombre: "AI Student Collective Madrid", href: "https://aiscmadrid.com", src: "/logos/aisc-lockup.png", ancho: 189, alto: 48 },
   { nombre: "Universidad Carlos III de Madrid", href: "https://www.uc3m.es", src: "/logos/uc3m.png", ancho: 162, alto: 48 },
-  { nombre: "The Exponential Association", href: "https://www.goexponential.org", src: "/logos/exponential.svg", ancho: 223, alto: 48 },
 ];
 
 const redes = [
