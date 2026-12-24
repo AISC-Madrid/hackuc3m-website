@@ -107,7 +107,7 @@ components:
 
 # Sistema de diseño: HackUC3M · Los Ilustrados
 
-Referencia normativa de todo lo que lleve el nombre HackUC3M: la web pública, el panel de organización, los emails y cualquier pieza nueva. Si el código contradice este documento, manda este documento. Última actualización: 2026-11-23, al pasar la landing V3 y la plantilla de documento del canvas al código.
+Referencia normativa de todo lo que lleve el nombre HackUC3M: la web pública, el panel de organización, los emails y cualquier pieza nueva. Si el código contradice este documento, manda este documento. Última actualización: 2026-12-15, al pasar la inscripción del canvas al código.
 
 El porqué de cada decisión, con lo descartado, está en `docs/diseno-landing.md`. El canvas (https://claude.ai/artifact/89JnFK6ukw8uUHzHYmfoNf) queda como mesa de exploración: lo que se apruebe allí entra con un PR que actualiza este documento.
 
@@ -187,7 +187,7 @@ Reglas:
 
 ## Formas y profundidad
 
-- Sin radios (salvo la moneda). Sin sombras: el botón principal lleva un filete crema interior (`inset 0 0 0 3px plum, inset 0 0 0 4px cream`) y el aviso un doble filete.
+- Sin radios (salvo la moneda y la acreditación de la inscripción). Sin sombras (salvo la acreditación): el botón principal lleva un filete crema interior (`inset 0 0 0 3px plum, inset 0 0 0 4px cream`) y el aviso un doble filete.
 - Filetes de 1 px: `line` para separar, `ink` para cerrar un bloque (FAQ, pie, días de la agenda), `plum` en los tracks.
 - Tramas: damasco de lis (`.lisdark`) en cifras e inscripción; papel de lis en el premio; verjurado con filigrana en el pie.
 - Profundidad solo en el hero: gofrado de la moneda en seco y capas que suben a distinta velocidad al salir.
@@ -274,6 +274,18 @@ Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a códig
 - **Fila para copiar (`.adm-copia`):** debajo del campo, el texto que se copia (un enlace) en mono a 15 px y el botón «Copiar» (`.btn.b1.peq`) al final de la fila; si no hay nada que copiar, el botón se desactiva. Al copiar, aviso «Enlace copiado.». En listas, «Copiar» va como enlace de texto al final de cada fila.
 - **Tamaños de herramienta:** el panel es más denso que la landing. Enlaces y botones pequeños a 16 px (como `.btn.peq`), filtros, contadores y textos secundarios de lista a 15 px, ayudas en cursiva a 13,5 px. El cuerpo sigue a 17–18 px y los titulares a 28 y 44 px.
 
+## Inscripción
+
+`/inscripcion` (`app/inscripcion/`, prototipo `Inscripcion` del canvas). Formulario a la izquierda y la acreditación del builder colgada a la derecha, que se escribe sola mientras se rellena. Móvil primero: la tarjeta abre la página y después se queda arriba como una ventana que enseña solo la parte que se está rellenando; al tocarla se abre entera.
+
+- **Apartados:** I Quién eres, II Qué estudias, III Sobre ti, IV Tu foto, V El evento, con numeral en Cinzel ciruela. Campos del sistema a 16 px (para que el iPhone no amplíe al enfocar); opciones cerradas como casillas de imprenta contiguas que se llenan de ciruela.
+- **Iconos:** Phosphor, trazo «light» (MIT), 22 px en ciruela, uno por campo delante de la etiqueta; GitHub y LinkedIn solo con su logo. Es la única librería de iconos (`app/inscripcion/iconos.tsx`) y la única excepción a «nada de iconos genéricos»: sirven para reconocer el campo.
+- **Acreditación** (`acreditacion.tsx`): la tarjeta aprobada en AcreditacionesV2 a 420 × 594 px. Nombre en DM Serif Display y apellido en Libre Baskerville cursiva negrita, solo en la tarjeta. Foto con un marco único de 1,5 px del color del rol. Sin rellenar, «Nombre / Apellido» en ciruela al 30 %. Se arrastra con muelle; un gesto rápido o Intro le da la vuelta (reverso con QR).
+- **3D:** con WebGL, Three.js (`colgante3d.js`, unos 150 KB comprimidos, que se piden solo cuando hay una tarjeta a la vista): cinta de tela con física, herraje de acero, cartulina de 15 px de radio con grueso, luz lateral y sombra en la pared. Es la única pieza con radio, sombra y brillo. Sin WebGL queda la versión en CSS.
+- **Movimiento:** la tarjeta cae con gravedad, se tensa la cinta y rebota una vez. Lo que cae acelera, y solo frena cuando algo lo sujeta. Con «reducir movimiento» aparece quieta.
+- **Lo que llevas:** desde 1000 px, un globo de 28 px sube por el margen izquierdo, dentro de la columna del formulario, con la cuerda en malva y un punto de 5 px por apartado, que se llena de ciruela cuando el apartado está completo. Por debajo, una barra de 4 px que se llena (bajo la tarjeta en móvil, bajo la barra superior en pantallas medias). Los dos miden el formulario, no la página.
+- **Envío:** «Enviar solicitud» y sello «Recibida». Los errores son los del sistema, con un resumen sobre el botón.
+
 ## 404
 
 Sigue en `app/interior.css` (solo la 404) con los tokens y las fuentes del sistema.
@@ -296,7 +308,7 @@ El email de preinscripción (`lib/confirmation-email.ts`) es una pieza ceremonio
 - Patente o plano como tema principal; marcas de registro, de corte o coordenadas.
 - Rehacer la landing como libro, gaceta o real cédula.
 - Una palabra del titular en cursiva y de otro color.
-- Tarjetas con sombra, degradados, glassmorphism, iconos genéricos, emojis.
+- Tarjetas con sombra, degradados, glassmorphism, iconos genéricos (salvo los Phosphor de los formularios de inscripción), emojis.
 - Ornamentos dibujados en SVG o en código, o geometría «perfecta» donde debería haber grabado.
 - Rayos, destellos, degradados de oro, giros 3D al entrar o bucles en el premio.
 - Signos de imprenta que casi nadie sabe leer (solo queda la manecilla).
