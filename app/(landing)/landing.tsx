@@ -88,7 +88,7 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
 
         {/* 2 · Cinta de logos */}
         {cinta.length > 0 && (
-          <section className="tz cinta" aria-label="Empresas de los tracks">
+          <section className="tz cinta" aria-label="Empresas colaboradoras">
             <div className="marquee">
               <div className="marquee-track">
                 {[0, 1].map((copia) => (
