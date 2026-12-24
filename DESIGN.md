@@ -206,7 +206,7 @@ Todos en `app/globals.css`, salvo lo propio de cada sección, que vive junto a s
 - **Esquinera** (`.esq`): roleos de Van Hulsen; la tinta sale del vértice exterior al abrir la página.
 - **Filete que se traza** (`.tz`, `.tz.una`): cualquier bloque con filete arriba (y abajo).
 - **Contador**: numeradora en Ibarra con cifras tabulares; cada rueda gira solo cuando cambia su dígito.
-- **Pie** (`app/pie.tsx`): colaboradores (AISC y UC3M sin teñir), correo, cómo llegar, privacidad, código de conducta, Instagram y LinkedIn (tinta → ciruela), créditos y «Volver arriba» con la manecilla girada.
+- **Pie** (`app/pie.tsx`): una banda baja (~130 px en escritorio, ~265 en móvil) sobre verjurado con la filigrana. Arriba, «Organizan» con los logos sin teñir (36 px; 28 en móvil, donde el tercero baja a una segunda fila) y las redes de HackUC3M (Instagram, LinkedIn, X; tinta → ciruela). Debajo de las redes, los enlaces (correo, privacidad, código de conducta) separados por filetes finos de `line`. Sin «Volver arriba». En móvil: logos, enlaces sin filetes y redes. Organizadores y redes son listas en el componente: sumar uno es una línea.
 
 ## Movimiento
 
