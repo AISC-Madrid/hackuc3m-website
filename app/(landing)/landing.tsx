@@ -3,7 +3,7 @@
 // Workers pediría Cloudflare Images, y los ficheros ya se optimizan al subirlos.
 import type { CSSProperties } from "react";
 import { preload } from "react-dom";
-import type { LogoWeb, TrackWeb } from "@/lib/empresas";
+import type { LogoWeb, Web } from "@/lib/empresas";
 import type { EventContent } from "@/lib/event";
 import Pie from "../pie";
 import Cabecera from "./cabecera";
@@ -29,9 +29,25 @@ function Leer({ texto }: { texto: string }) {
   ));
 }
 
+// Un grupo de logos con lo que hace cada entidad. Sin logos no sale.
+function Logos({ texto, logos, clase }: { texto: string; logos: LogoWeb[]; clase?: string }) {
+  if (logos.length === 0) return null;
+  return (
+    <div className={clase}>
+      <p className="nota">{texto}</p>
+      <ul className="logos">
+        {logos.map((l) => {
+          const img = <img src={l.isologo} alt={l.nombre} loading="lazy" />;
+          return <li key={l.nombre}>{l.web ? <a href={l.web}>{img}</a> : img}</li>;
+        })}
+      </ul>
+    </div>
+  );
+}
 
-// Tracks y cinta llegan ya barajados (lib/empresas-db.ts): no hay orden porque todas las empresas pagan lo mismo.
-export default function Landing({ event, tracks, cinta: empresasCinta }: { event: EventContent; tracks: TrackWeb[]; cinta: LogoWeb[] }) {
+// Los logos llegan ya repartidos y barajados (paraWeb, en lib/empresas.ts): no hay orden porque todas las empresas pagan lo mismo.
+export default function Landing({ event, web }: { event: EventContent; web: Web }) {
+  const { tracks, cinta: empresasCinta } = web;
   // El gofrado del hero es el LCP, pero va como máscara CSS: sin precarga no se pide hasta leer el CSS.
   // `mask` pide la imagen en modo CORS: la precarga tiene que ir igual o el navegador la descarga dos veces.
   preload("/logos/gofrado.webp", { as: "image", fetchPriority: "high", crossOrigin: "anonymous" });
@@ -86,9 +102,9 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           </div>
         </section>
 
-        {/* 2 · Cinta de logos */}
+        {/* 2 · Cinta de logos: solo las empresas con track */}
         {cinta.length > 0 && (
-          <section className="tz cinta" aria-label="Empresas colaboradoras">
+          <section className="tz cinta" aria-label="Empresas con track">
             <div className="marquee">
               <div className="marquee-track">
                 {[0, 1].map((copia) => (
@@ -192,6 +208,7 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
                     </span>
                   ))}
                 </span> */}
+                <Logos texto="En el jurado" logos={web.jurado} clase="premio-j" />
               </div>
             </div>
           </div>
@@ -242,7 +259,19 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           </Carril>
         </section>
 
-        {/* 8 · Empresas */}
+        {/* 8 · Quien pone la tecnología y quien organiza y colabora */}
+        {web.infra.length + web.difusion.length > 0 && (
+          <section className="apoyos" aria-label="Tecnología, organización y colaboración">
+            <div className="wrap">
+              <div className="tz apoyos-f">
+                <Logos texto="Con la tecnología de" logos={web.infra} />
+                <Logos texto="Organizan y colaboran" logos={web.difusion} />
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 9 · Empresas */}
         <section id="empresas" className="empresas">
           <div className="wrap split">
             <h2 className="h2 leer">
@@ -263,7 +292,7 @@ export default function Landing({ event, tracks, cinta: empresasCinta }: { event
           </div>
         </section>
 
-        {/* 9 · Preguntas */}
+        {/* 10 · Preguntas */}
         <section id="preguntas" className="preguntas">
           <div className="wrap split">
             <div>

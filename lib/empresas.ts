@@ -1,7 +1,9 @@
 // Empresas, papeles y tracks (docs/modelo-datos.md). Lógica pura: tipos, validación y barajado.
 // El acceso a D1 está en lib/empresas-db.ts.
 
-export const PAPELES = ["infra", "jurado", "patrocinio", "difusion"] as const;
+// Dónde sale en la web una empresa sin track. Son valores de company_roles.role: «infra» es
+// «Con la tecnología de» y «difusion», «Organizan y colaboran». El orden decide si hay varios.
+export const PAPELES = ["jurado", "infra", "difusion"] as const;
 export const ETAPAS = ["contactar", "contactada", "reunion", "negociando", "confirmada", "perdida"] as const;
 export type Papel = (typeof PAPELES)[number];
 export type Etapa = (typeof ETAPAS)[number];
@@ -15,10 +17,10 @@ export type EmpresaPublica = {
   larga: string;
   isotipo: string | null;
   isologo: string | null;
-  enCinta: boolean;
+  papel: Papel | null;
 };
 // Lo interno: se guarda solo.
-export type EmpresaInterna = { etapa: Etapa; papeles: Papel[] };
+export type EmpresaInterna = { etapa: Etapa };
 export type Empresa = EmpresaPublica & EmpresaInterna;
 
 // id < 0: track nuevo, todavía sin guardar.
@@ -30,7 +32,8 @@ export type TrackWeb = {
   titulo: string;
   reto: string;
 };
-export type LogoWeb = { nombre: string; isologo: string };
+export type LogoWeb = { nombre: string; isologo: string; web: string | null };
+export type Web = { tracks: TrackWeb[]; cinta: LogoWeb[] } & Record<Papel, LogoWeb[]>;
 
 // Clave de R2 que genera /api/admin/media.
 export const CLAVE_MEDIA = /^logo-[0-9a-f-]{36}\.(png|webp|jpg|svg)$/;
@@ -60,20 +63,14 @@ export function validEmpresaPublica(v: unknown): v is EmpresaPublica {
     texto(e.larga, 600, true) &&
     opcional(e.isotipo, logo) &&
     opcional(e.isologo, logo) &&
-    typeof e.enCinta === "boolean"
+    opcional(e.papel, (p) => (PAPELES as readonly unknown[]).includes(p))
   );
 }
 
-export function validInterno(v: unknown): v is Partial<EmpresaInterna> {
+export function validInterno(v: unknown): v is EmpresaInterna {
   if (!v || typeof v !== "object") return false;
   const e = v as Record<string, unknown>;
-  const etapaOk = e.etapa === undefined || (ETAPAS as readonly unknown[]).includes(e.etapa);
-  const papelesOk =
-    e.papeles === undefined ||
-    (Array.isArray(e.papeles) &&
-      e.papeles.every((p) => (PAPELES as readonly unknown[]).includes(p)) &&
-      new Set(e.papeles).size === e.papeles.length);
-  return etapaOk && papelesOk && (e.etapa !== undefined || e.papeles !== undefined);
+  return Object.keys(e).length === 1 && (ETAPAS as readonly unknown[]).includes(e.etapa);
 }
 
 export function validTrack(v: unknown): v is Track {
@@ -104,6 +101,37 @@ export function erroresPublicacion(
   if (conEmpresa.some((e) => !confirmadas.has(e)))
     return "Solo una empresa confirmada puede tener track: si no, la web anunciaría un patrocinador que aún no lo es.";
   return null;
+}
+
+// Lo que enseña la landing. Solo empresas confirmadas, y cada una en un solo sitio: si tiene track,
+// en su columna y en la cinta; si no, en el grupo de su papel. Los logos necesitan isologo.
+export function paraWeb(empresas: Empresa[], tracks: Track[], azar?: () => number): Web {
+  const visibles = new Map(empresas.filter((e) => e.etapa === "confirmada").map((e) => [e.id, e]));
+  const conTrack = new Set(tracks.map((t) => t.empresaId));
+  const logos = (pasa: (e: Empresa) => boolean) =>
+    [...visibles.values()].flatMap((e): LogoWeb[] =>
+      e.isologo && pasa(e) ? [{ nombre: e.nombre, isologo: e.isologo, web: e.web }] : [],
+    );
+  const grupo = (p: Papel) => logos((e) => !conTrack.has(e.id) && e.papel === p);
+  return {
+    // Primero los tracks con empresa (barajados); después los huecos, que salen como
+    // «Empresa por anunciar». Sin título, el track sale como «Track por anunciar».
+    tracks: barajar(tracks, azar)
+      .map((t): TrackWeb => {
+        const e = t.empresaId === null ? undefined : visibles.get(t.empresaId);
+        return {
+          empresa: e ? { nombre: e.nombre, corta: e.corta, isotipo: e.isotipo, isologo: e.isologo } : null,
+          titulo: t.titulo,
+          reto: t.reto,
+        };
+      })
+      .sort((a, b) => Number(a.empresa === null) - Number(b.empresa === null)),
+    cinta: barajar(logos((e) => conTrack.has(e.id)), azar),
+    jurado: barajar(grupo("jurado"), azar),
+    infra: barajar(grupo("infra"), azar),
+    // Quien organiza no compite por el sitio: orden alfabético, el de la consulta.
+    difusion: grupo("difusion"),
+  };
 }
 
 // Orden al azar (Fisher–Yates): todas las empresas pagan lo mismo.

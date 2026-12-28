@@ -630,6 +630,38 @@
   font: 400 clamp(24px, 2.2cqi, 32px) / 1.2 var(--serif);
 }
 
+/* Logos de entidades (jurado, tecnología, organización), con sus colores y enlazados a su web. */
+.logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 48px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.logos li,
+.logos a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.logos img {
+  display: block;
+  width: auto;
+  height: 32px;
+  max-width: 220px;
+  object-fit: contain;
+}
+.premio-j {
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ink);
+}
+.premio-j .logos {
+  justify-content: center;
+}
+
 /* ---------- 6 · Agenda: fila de momentos ---------- */
 .agenda {
   padding: 140px 0;
@@ -709,6 +741,26 @@
 }
 
 /* ---------- 8 · Empresas y 9 · Preguntas ---------- */
+/* Franja de apoyos: un grupo ocupa todo el ancho; dos se reparten con un filete en medio. */
+.apoyos {
+  padding: 96px 0 40px;
+}
+.apoyos-f {
+  display: flex;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.apoyos-f > div {
+  flex: 7;
+  padding: 28px 0;
+}
+.apoyos-f > div:first-child:not(:last-child) {
+  flex: 5;
+}
+.apoyos-f > div + div {
+  padding-left: 48px;
+  border-left: 1px solid var(--line);
+}
 .empresas {
   padding: 80px 0;
 }
@@ -918,6 +970,23 @@
   }
   .premio-n {
     font-size: min(14cqi, 88px);
+  }
+  .apoyos {
+    padding: 64px 0 24px;
+  }
+  .apoyos-f {
+    flex-direction: column;
+  }
+  .apoyos-f > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .logos {
+    gap: 8px 32px;
+  }
+  .logos img {
+    height: 28px;
   }
   .cartela-m {
     width: 100%;

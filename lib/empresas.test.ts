@@ -3,9 +3,11 @@ import { test } from "node:test";
 import {
   barajar,
   erroresPublicacion,
+  paraWeb,
   validEmpresaPublica,
   validInterno,
   validTrack,
+  type Empresa,
   type EmpresaPublica,
   type Track,
 } from "./empresas.ts";
@@ -13,7 +15,7 @@ import {
 const uuid = "0f8fad5b-d9cb-469f-a165-70867728950e";
 const emp = (o: Partial<EmpresaPublica> = {}): EmpresaPublica => ({
   id: 1, nombre: "Kapia", web: null, corta: "", larga: "",
-  isotipo: null, isologo: null, enCinta: false, ...o,
+  isotipo: null, isologo: null, papel: null, ...o,
 });
 const trk = (o: Partial<Track> = {}): Track => ({ id: 1, empresaId: null, titulo: "", reto: "", premio: "", ...o });
 
@@ -26,15 +28,39 @@ test("empresa pública: nombre obligatorio, web solo https, logos solo de R2 o d
   assert.ok(!validEmpresaPublica(emp({ isotipo: "https://evil.example/x.svg" })));
   assert.ok(!validEmpresaPublica(emp({ isologo: `/media/logo-${uuid}.html` })));
   assert.ok(!validEmpresaPublica(emp({ corta: "x".repeat(61) })));
+  assert.ok(validEmpresaPublica(emp({ papel: "jurado" })));
+  assert.ok(!validEmpresaPublica(emp({ papel: "mecenas" as never })));
 });
 
-test("interno: etapas y papeles de la lista, sin repetir", () => {
+test("interno: solo la etapa, y de la lista", () => {
   assert.ok(validInterno({ etapa: "perdida" }));
-  assert.ok(validInterno({ papeles: ["infra", "jurado"] }));
-  assert.ok(!validInterno({ papeles: ["infra", "infra"] }));
-  assert.ok(!validInterno({ papeles: ["mecenas"] }));
   assert.ok(!validInterno({ etapa: "ganada" }));
+  assert.ok(!validInterno({ etapa: "perdida", papel: "jurado" }));
   assert.ok(!validInterno({}));
+});
+
+test("web: cada empresa confirmada sale en un solo sitio, y el track manda", () => {
+  const e = (id: number, nombre: string, o: Partial<Empresa> = {}): Empresa => ({
+    ...emp({ id, nombre, isologo: "/logos/empresas/x.svg" }), etapa: "confirmada", ...o,
+  });
+  const web = paraWeb(
+    [
+      e(1, "Con track", { papel: "infra" }),
+      e(2, "Jurado", { papel: "jurado" }),
+      e(3, "Tecnología", { papel: "infra" }),
+      e(4, "Organiza", { papel: "difusion", web: "https://aiscmadrid.com" }),
+      e(5, "Sin confirmar", { papel: "jurado", etapa: "negociando" }),
+      e(6, "Sin isologo", { papel: "jurado", isologo: null }),
+      e(7, "No sale"),
+    ],
+    [trk({ id: 1 }), trk({ id: 2, empresaId: 1 }), trk({ id: 3, empresaId: 5 })],
+  );
+  const nombres = (l: { nombre: string }[]) => l.map((x) => x.nombre);
+  assert.deepEqual(nombres(web.cinta), ["Con track"]);
+  assert.deepEqual(nombres(web.jurado), ["Jurado"]);
+  assert.deepEqual(nombres(web.infra), ["Tecnología"]);
+  assert.deepEqual(web.difusion, [{ nombre: "Organiza", isologo: "/logos/empresas/x.svg", web: "https://aiscmadrid.com" }]);
+  assert.deepEqual(web.tracks.map((t) => t.empresa?.nombre ?? null), ["Con track", null, null]);
 });
 
 test("publicar: solo empresas confirmadas con track y una empresa por track", () => {

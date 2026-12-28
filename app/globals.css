@@ -723,11 +723,11 @@ img {
   isolation: isolate;
   overflow: hidden;
   border-top: 1px solid var(--ink);
-  padding: 28px 0 20px;
+  padding: 24px 0;
   /* Hasta que el pie se acerca no se calcula su contenido, y así las dos texturas (~330 KB) no se
      piden al abrir la página. `auto` recuerda la altura real una vez pintado. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 140px;
+  contain-intrinsic-size: auto 93px;
 }
 .pie-verj,
 .pie-filig {
@@ -749,53 +749,21 @@ img {
     no-repeat;
   mask: url(/grabados/tramas/filigrana.webp) 70% 40% / auto 140% no-repeat;
 }
-/* Una banda baja, como la de aiscmadrid.com: organizadores | redes arriba y los enlaces debajo de
-   las redes. En móvil: logos, enlaces y redes. */
+/* Una banda baja: enlaces | redes. En móvil, los enlaces encima de las redes. */
 .pie-in {
-  display: grid;
-  gap: 12px;
-}
-/* Cada fila reparte su propio ancho: así los logos no se apilan por culpa de los enlaces. */
-.pie-fila {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 12px 32px;
 }
-.pie-org {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.pie-org .lab {
-  margin: 0;
-}
-.pie-logos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.pie-logos a,
-.pie-logos img {
-  display: block;
-  height: 36px;
-  width: auto;
-}
 .pie-redes {
   display: flex;
-  margin-left: auto;
   margin-right: -11px; /* el icono, no su zona táctil de 44 px, se alinea con el margen */
 }
 .pie-enlaces {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  margin-left: auto;
   align-items: center;
   font: 400 14px/1.5 var(--mono);
 }
@@ -817,39 +785,16 @@ img {
 }
 @container (max-width: 600px) {
   .pie {
-    padding: 28px 0 12px;
-  }
-  /* Móvil: logos, enlaces y redes, todo a la izquierda. */
-  .pie-fila {
-    display: contents;
+    padding: 24px 0 12px;
   }
   .pie-in {
-    grid-template-areas:
-      "org"
-      "enlaces"
-      "redes";
-    gap: 16px;
-  }
-  .pie-org {
-    grid-area: org;
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
-  }
-  .pie-logos {
-    gap: 12px 16px;
-  }
-  .pie-logos a,
-  .pie-logos img {
-    height: 28px;
   }
   .pie-redes {
-    grid-area: redes;
     margin: 0 0 0 -11px;
   }
   .pie-enlaces {
-    grid-area: enlaces;
-    justify-content: flex-start;
     gap: 6px 20px;
   }
   .pie-enlaces a + a {
