@@ -25,9 +25,9 @@ export const NOMBRE_ETAPA: Record<string, string> = {
 };
 // Dónde sale en la web: nombre en el panel y texto que acompaña al logo.
 const PAPEL: Record<Papel, [string, string]> = {
-  jurado: ["Jurado", "Sale junto al gran premio, en «En el jurado»."],
-  infra: ["Tecnología", "Sale antes de «¿Tu empresa quiere un track?», en «Con la tecnología de»."],
-  difusion: ["Organiza o colabora", "Sale antes de «¿Tu empresa quiere un track?», en «Organizan y colaboran»."],
+  jurado: ["Jurado", "Sale en la cinta de logos y junto al gran premio, en «En el jurado»."],
+  infra: ["Tecnología", "Sale en la cinta de logos y antes de «¿Tu empresa quiere un track?», en «Con la tecnología de»."],
+  difusion: ["Organiza o colabora", "Sale en la cinta de logos y antes de «¿Tu empresa quiere un track?», en «Organizan y colaboran»."],
 };
 const tieneTrack = (e: Empresa, tracks: Track[]) => tracks.some((t) => t.empresaId === e.id);
 // El track manda: una empresa con track no sale además en otro grupo (paraWeb, en lib/empresas.ts).

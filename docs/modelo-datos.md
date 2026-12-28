@@ -47,7 +47,7 @@ classDiagram
     web?
     isotipo_key?
     isologo_key?
-    en_cinta  // sin uso: en la cinta salen las empresas con track
+    en_cinta  // sin uso: en la cinta salen todas las que tienen track o papel
   }
   class PapelEmpresa {
     empresa_id «FK»
@@ -126,7 +126,7 @@ classDiagram
 - **Dos maneras de guardar.** Lo que se ve en la web (ficha pública, logos, dónde sale cada empresa, tracks, evento y preguntas) espera a «Publicar cambios». Lo interno (captación y personas) se guarda solo.
 - **Borrar una empresa** borra su captación, sus documentos y sus membresías, y pide confirmación. Si ya hubo conversaciones, lo normal es marcarla como «perdida».
 - **Logos:** se pintan tal cual, sin teñir.
-- **En la web** salen solo empresas confirmadas, y cada una en un solo sitio (`paraWeb`, en `lib/empresas.ts`): con track, en su columna y en la cinta; sin track, en el grupo de su papel. Los logos necesitan isologo. El resto solo se ve en el admin.
+- **En la web** salen solo empresas confirmadas (`paraWeb`, en `lib/empresas.ts`). La cinta lleva a todas las que tienen track o papel. Además, cada una sale en un solo grupo: con track, en su columna; sin track, en el de su papel. Los logos necesitan isologo. El resto solo se ve en el admin.
 - Las **personas de empresa no entran en la preinscripción ni en la inscripción.** Su acceso (check-in, acreditación) sale de la membresía.
 - **RGPD:** las personas de empresa son datos de terceros. Se guarda nombre, email de trabajo y cargo; teléfono y LinkedIn solo de la persona de contacto de la captación, que es quien los facilita para eso. Todo se borra con el resto al terminar el evento (decisión 7 del plan), salvo lo que haya que conservar por facturación.
 

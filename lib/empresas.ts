@@ -103,8 +103,9 @@ export function erroresPublicacion(
   return null;
 }
 
-// Lo que enseña la landing. Solo empresas confirmadas, y cada una en un solo sitio: si tiene track,
-// en su columna y en la cinta; si no, en el grupo de su papel. Los logos necesitan isologo.
+// Lo que enseña la landing. Solo empresas confirmadas. La cinta lleva a todas las que participan, con
+// track o con papel. Además, cada una sale donde se explica lo que hace: si tiene track, en su columna;
+// si no, en el grupo de su papel. Los logos necesitan isologo.
 export function paraWeb(empresas: Empresa[], tracks: Track[], azar?: () => number): Web {
   const visibles = new Map(empresas.filter((e) => e.etapa === "confirmada").map((e) => [e.id, e]));
   const conTrack = new Set(tracks.map((t) => t.empresaId));
@@ -126,7 +127,7 @@ export function paraWeb(empresas: Empresa[], tracks: Track[], azar?: () => numbe
         };
       })
       .sort((a, b) => Number(a.empresa === null) - Number(b.empresa === null)),
-    cinta: barajar(logos((e) => conTrack.has(e.id)), azar),
+    cinta: barajar(logos((e) => conTrack.has(e.id) || e.papel !== null), azar),
     jurado: barajar(grupo("jurado"), azar),
     infra: barajar(grupo("infra"), azar),
     // Quien organiza no compite por el sitio: orden alfabético, el de la consulta.

@@ -1834,7 +1834,12 @@
     width: auto;
     justify-content: center;
   }
-  .marquee ul + ul {
+  /* Quieta, la cinta no enseña lo que no cabe: los logos pasan a varias filas, sin repetirse. */
+  .marquee ul {
+    flex-wrap: wrap;
+  }
+  .marquee ul + ul,
+  .marquee li:has(img[alt=""]) {
     display: none;
   }
   .lane .mv {

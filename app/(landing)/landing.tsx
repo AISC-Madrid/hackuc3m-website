@@ -102,9 +102,9 @@ export default function Landing({ event, web }: { event: EventContent; web: Web 
           </div>
         </section>
 
-        {/* 2 · Cinta de logos: solo las empresas con track */}
+        {/* 2 · Cinta de logos: todas las entidades que participan */}
         {cinta.length > 0 && (
-          <section className="tz cinta" aria-label="Empresas con track">
+          <section className="tz cinta" aria-label="Entidades que participan">
             <div className="marquee">
               <div className="marquee-track">
                 {[0, 1].map((copia) => (

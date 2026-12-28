@@ -39,7 +39,7 @@ test("interno: solo la etapa, y de la lista", () => {
   assert.ok(!validInterno({}));
 });
 
-test("web: cada empresa confirmada sale en un solo sitio, y el track manda", () => {
+test("web: la cinta lleva a todas las que participan, y cada una sale en un solo grupo (el track manda)", () => {
   const e = (id: number, nombre: string, o: Partial<Empresa> = {}): Empresa => ({
     ...emp({ id, nombre, isologo: "/logos/empresas/x.svg" }), etapa: "confirmada", ...o,
   });
@@ -56,7 +56,7 @@ test("web: cada empresa confirmada sale en un solo sitio, y el track manda", () 
     [trk({ id: 1 }), trk({ id: 2, empresaId: 1 }), trk({ id: 3, empresaId: 5 })],
   );
   const nombres = (l: { nombre: string }[]) => l.map((x) => x.nombre);
-  assert.deepEqual(nombres(web.cinta), ["Con track"]);
+  assert.deepEqual(nombres(web.cinta).sort(), ["Con track", "Jurado", "Organiza", "Tecnología"]);
   assert.deepEqual(nombres(web.jurado), ["Jurado"]);
   assert.deepEqual(nombres(web.infra), ["Tecnología"]);
   assert.deepEqual(web.difusion, [{ nombre: "Organiza", isologo: "/logos/empresas/x.svg", web: "https://aiscmadrid.com" }]);
