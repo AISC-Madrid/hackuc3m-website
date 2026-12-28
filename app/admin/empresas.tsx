@@ -23,14 +23,16 @@ export const NOMBRE_ETAPA: Record<string, string> = {
   contactar: "Por contactar", contactada: "Contactada", reunion: "Reunión",
   negociando: "Negociando", confirmada: "Confirmada", perdida: "Perdida",
 };
-export const PAPEL: Record<Papel, [string, string]> = {
-  infra: ["Infraestructura", "Créditos, API, cuentas o servidores"],
-  jurado: ["Jurado", "Pone personas en el jurado final"],
-  patrocinio: ["Patrocinio", "Dinero aparte de un track: premio, comida, material"],
-  difusion: ["Difusión", "Promociona el evento o da una charla"],
+// Dónde sale en la web: nombre en el panel y texto que acompaña al logo.
+const PAPEL: Record<Papel, [string, string]> = {
+  jurado: ["Jurado", "Sale junto al gran premio, en «En el jurado»."],
+  infra: ["Tecnología", "Sale antes de «¿Tu empresa quiere un track?», en «Con la tecnología de»."],
+  difusion: ["Organiza o colabora", "Sale antes de «¿Tu empresa quiere un track?», en «Organizan y colaboran»."],
 };
-const enWeb = (e: Empresa, tracks: Track[]) =>
-  e.etapa === "confirmada" && ((e.enCinta && !!e.isologo) || tracks.some((t) => t.empresaId === e.id));
+const tieneTrack = (e: Empresa, tracks: Track[]) => tracks.some((t) => t.empresaId === e.id);
+// El track manda: una empresa con track no sale además en otro grupo (paraWeb, en lib/empresas.ts).
+export const participa = (e: Empresa, tracks: Track[]) => (tieneTrack(e, tracks) ? "Track" : e.papel && PAPEL[e.papel][0]);
+const enWeb = (e: Empresa, tracks: Track[]) => e.etapa === "confirmada" && (tieneTrack(e, tracks) || (!!e.papel && !!e.isologo));
 
 type Filtro = "todas" | "confirmadas" | "track" | Papel;
 
@@ -40,7 +42,7 @@ type Props = {
   sel: number | null;
   elegir: (id: number) => void;
   cambiar: (id: number, c: Partial<EmpresaPublica>) => void;
-  cambiarInterno: (id: number, c: Partial<EmpresaInterna>) => void;
+  cambiarInterno: (id: number, c: EmpresaInterna) => void;
   crear: () => void;
   borrar: (id: number) => Promise<void>;
   irAlTrack: (empresaId: number) => void;
@@ -50,15 +52,14 @@ type Props = {
 
 export default function Empresas(p: Props) {
   const [filtro, setFiltro] = useState<Filtro>("todas");
-  const tieneTrack = (e: Empresa) => p.tracks.some((t) => t.empresaId === e.id);
+  const conPapel = (k: Papel) => (e: Empresa) => !tieneTrack(e, p.tracks) && e.papel === k;
   const pasa: Record<Filtro, (e: Empresa) => boolean> = {
     todas: () => true,
     confirmadas: (e) => e.etapa === "confirmada",
-    track: tieneTrack,
-    infra: (e) => e.papeles.includes("infra"),
-    jurado: (e) => e.papeles.includes("jurado"),
-    patrocinio: (e) => e.papeles.includes("patrocinio"),
-    difusion: (e) => e.papeles.includes("difusion"),
+    track: (e) => tieneTrack(e, p.tracks),
+    jurado: conPapel("jurado"),
+    infra: conPapel("infra"),
+    difusion: conPapel("difusion"),
   };
   const filtros: [Filtro, string][] = [["todas", "Todas"], ["confirmadas", "Confirmadas"], ["track", "Con track"], ...PAPELES.map((x) => [x, PAPEL[x][0]] as [Filtro, string])];
   const lista = p.empresas.filter(pasa[filtro]);
@@ -83,7 +84,7 @@ export default function Empresas(p: Props) {
           <ol className="adm-orden">
             {lista.map((x) => {
               const visible = enWeb(x, p.tracks);
-              const papeles = [NOMBRE_ETAPA[x.etapa], ...(tieneTrack(x) ? ["Track"] : []), ...x.papeles.map((k) => PAPEL[k][0])];
+              const datos = [NOMBRE_ETAPA[x.etapa], participa(x, p.tracks)].filter(Boolean);
               return (
                 <li key={x.id}>
                   <button type="button" className="adm-fila" aria-pressed={x.id === p.sel} onClick={() => p.elegir(x.id)}>
@@ -93,7 +94,7 @@ export default function Empresas(p: Props) {
                     </span>
                     <span className="q">
                       <b className={x.nombre ? "" : "vacio"}>{x.nombre || "Empresa sin nombre"}</b>
-                      <span className="lab">{papeles.join(" · ")}</span>
+                      <span className="lab">{datos.join(" · ")}</span>
                     </span>
                     <span className={visible ? "adm-punto" : "adm-punto hueco"} aria-hidden="true" />
                     <span className="sr">{visible ? "Sale en la web" : "No sale en la web"}</span>
@@ -131,7 +132,7 @@ function iniciales(n: string) {
   );
 }
 
-function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack, guardado, avisar }: Props & { e: Empresa }) {
+function Ficha({ e, tracks, cambiar, cambiarInterno, borrar, irAlTrack, guardado, avisar }: Props & { e: Empresa }) {
   const [borrando, setBorrando] = useState(false);
   const [subiendo, setSubiendo] = useState<string | null>(null);
   const set = (c: Partial<EmpresaPublica>) => cambiar(e.id, c);
@@ -192,9 +193,6 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
     );
   };
 
-  const cinta = empresas.filter((x) => x.etapa === "confirmada" && x.enCinta && x.isologo);
-  const repetida = Array.from({ length: Math.max(1, Math.ceil(6 / Math.max(1, cinta.length))) }, () => cinta).flat();
-
   return (
     <section className="adm-ficha" aria-label="Ficha de la empresa">
       <div>
@@ -248,7 +246,7 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
         </div>
         <div className="adm-logos">
           {logo("isotipo", "Isotipo", "El símbolo solo. Va en el cuadro del track, con sus colores.")}
-          {logo("isologo", "Isologo", "Símbolo y nombre juntos. Abre la columna del track y va en la cinta, acreditaciones, documentos y correos.")}
+          {logo("isologo", "Isologo", "Símbolo y nombre juntos. Es el logo que sale en la web, y va en acreditaciones, documentos y correos.")}
         </div>
       </div>
 
@@ -292,8 +290,8 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
 
       <div>
         <div className="adm-bh">
-          <h2>Papeles</h2>
-          <p className="lab">Se guardan solos · uso interno</p>
+          <h2>En la web</h2>
+          <p className="lab">Espera a «Publicar cambios»</p>
         </div>
         <div className="adm-tiene">
           <p>
@@ -306,58 +304,38 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
             {track ? "Ir al track" : "Asignar un track"}
           </button>
         </div>
-        <div className="adm-papeles">
-          {PAPELES.map((k) => (
-            <label key={k} className="chk">
-              <input
-                type="checkbox"
-                checked={e.papeles.includes(k)}
-                onChange={(ev) => cambiarInterno(e.id, { papeles: ev.target.checked ? [...e.papeles, k] : e.papeles.filter((x) => x !== k) })}
-              />
-              <span className="caja" />
-              <span>
-                {PAPEL[k][0]}
-                <span className="adm-ayuda">{PAPEL[k][1]}</span>
-              </span>
+        <div className="adm-form" style={{ marginTop: 20 }}>
+          <div className="adm-campo ancho">
+            <label htmlFor="e-papel">
+              <span className="lab">Sale en la web como</span>
             </label>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="adm-bh">
-          <h2>Cinta de logos</h2>
-          <p className="lab">Vista previa con el CSS de la web</p>
-        </div>
-        <label className="chk" aria-disabled={!e.isologo}>
-          <input type="checkbox" checked={e.enCinta && !!e.isologo} disabled={!e.isologo} onChange={(ev) => set({ enCinta: ev.target.checked })} />
-          <span className="caja" />
-          <span>
-            Sale en la cinta de logos
-            <span className="adm-ayuda" style={{ display: "block" }}>
-              {e.isologo ? "Usa el isologo. El orden se baraja en cada visita. Solo salen empresas confirmadas." : "Falta el isologo: súbelo para poder sacarla en la cinta."}
+            <span className="adm-fld">
+              <select
+                id="e-papel"
+                value={track ? "track" : (e.papel ?? "")}
+                disabled={!!track}
+                aria-describedby="e-papel-ayuda"
+                onChange={(ev) => set({ papel: (ev.target.value || null) as Papel | null })}
+              >
+                {track && <option value="track">Track</option>}
+                <option value="">No sale</option>
+                {PAPELES.map((k) => (
+                  <option key={k} value={k}>
+                    {PAPEL[k][0]}
+                  </option>
+                ))}
+              </select>
+              <span className="flecha" aria-hidden="true">
+                ▾
+              </span>
             </span>
-          </span>
-        </label>
-        {repetida.length > 0 && (
-          <div className="pagina adm-previa" aria-hidden="true" style={{ marginTop: 12 }}>
-            <section className="cinta">
-              <div className="marquee">
-                <div className="marquee-track">
-                  {[0, 1].map((c) => (
-                    <ul key={c}>
-                      {repetida.map((x, i) => (
-                        <li key={i}>
-                          <img src={x.isologo!} alt="" />
-                        </li>
-                      ))}
-                    </ul>
-                  ))}
-                </div>
-              </div>
-            </section>
+            <span className="adm-ayuda" id="e-papel-ayuda">
+              {track ? "Sale en su track y en la cinta de logos. No hay que marcar nada más." : e.papel ? PAPEL[e.papel][1] : "Elige un sitio para que salga su logo."}
+              {(track || e.papel) && !e.isologo && " Falta el isologo: sin él, el logo no sale."}
+              {!track && e.papel && e.etapa !== "confirmada" && " Solo salen las empresas confirmadas."}
+            </span>
           </div>
-        )}
+        </div>
       </div>
 
       <div>
@@ -375,7 +353,7 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
           <span className="lab" style={{ color: "var(--plum-deep)" }}>
             ¿Eliminar {e.nombre || "esta empresa"}?
           </span>
-          <p>Se borran también sus papeles y su track queda sin empresa. No se puede deshacer. Si ya ha habido conversaciones, mejor márcala como perdida.</p>
+          <p>Deja de salir en la web y su track queda sin empresa. No se puede deshacer. Si ya ha habido conversaciones, mejor márcala como perdida.</p>
           <div className="adm-acc">
             <button
               type="button"
@@ -400,7 +378,7 @@ function Ficha({ e, tracks, empresas, cambiar, cambiarInterno, borrar, irAlTrack
           <button type="button" className="lnk" onClick={() => setBorrando(true)}>
             Eliminar empresa
           </button>
-          <span className="adm-ayuda">Lo público se guarda con «Publicar cambios»; estado y papeles se guardan solos.</span>
+          <span className="adm-ayuda">Lo público se guarda con «Publicar cambios»; el estado se guarda solo.</span>
         </div>
       )}
     </section>

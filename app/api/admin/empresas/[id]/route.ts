@@ -10,7 +10,7 @@ const idDe = async (ctx: Ctx) => {
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
-// Lo interno (etapa y papeles) se guarda solo, sin pasar por «Publicar».
+// Lo interno (la etapa) se guarda solo, sin pasar por «Publicar».
 export async function PATCH(request: Request, ctx: Ctx) {
   if (!sameOrigin(request) || !(await authorized(request))) return noAutorizado();
   const id = await idDe(ctx);

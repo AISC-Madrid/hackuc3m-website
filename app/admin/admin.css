@@ -846,19 +846,6 @@
   outline: 2px solid var(--plum);
   outline-offset: 3px;
 }
-.adm-papeles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 28px;
-  border-top: 1px solid var(--line);
-}
-.adm-papeles > * {
-  border-bottom: 1px solid var(--line);
-  padding: 10px 0;
-}
-.adm-papeles .adm-ayuda {
-  display: block;
-}
 .adm-tiene {
   display: flex;
   justify-content: space-between;
@@ -1075,8 +1062,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .adm-dos,
-  .adm-ms,
-  .adm-papeles {
+  .adm-ms {
     grid-template-columns: minmax(0, 1fr);
   }
 }

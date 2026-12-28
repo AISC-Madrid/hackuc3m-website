@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Empresa, Etapa, Track } from "@/lib/empresas";
 import { VINETAS_AGENDA, type Dia, type EventContent, type Momento } from "@/lib/event";
 import { enlaceDeProcedencia, proponerEtiqueta } from "@/lib/procedencia";
-import { Ico, NOMBRE_ETAPA, PAPEL } from "./empresas";
+import { Ico, NOMBRE_ETAPA, participa } from "./empresas";
 import type { Vista } from "./panel";
 
 export type Persona = {
@@ -169,9 +169,7 @@ export function Captacion({ empresas, tracks, abrir, crear }: { empresas: Empres
     <button key={x.id} type="button" className="adm-trato" onClick={() => abrir(x.id)}>
       <i className="adm-fil" />
       <b>{x.nombre || "Empresa sin nombre"}</b>
-      {(tracks.some((t) => t.empresaId === x.id) || x.papeles.length > 0) && (
-        <span className="lab">{[...(tracks.some((t) => t.empresaId === x.id) ? ["Track"] : []), ...x.papeles.map((k) => PAPEL[k][0])].join(" · ")}</span>
-      )}
+      {participa(x, tracks) && <span className="lab">{participa(x, tracks)}</span>}
     </button>
   );
   const perdidas = de("perdida");

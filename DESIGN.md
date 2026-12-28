@@ -206,7 +206,8 @@ Todos en `app/globals.css`, salvo lo propio de cada sección, que vive junto a s
 - **Esquinera** (`.esq`): roleos de Van Hulsen; la tinta sale del vértice exterior al abrir la página.
 - **Filete que se traza** (`.tz`, `.tz.una`): cualquier bloque con filete arriba (y abajo).
 - **Contador**: numeradora en Ibarra con cifras tabulares; cada rueda gira solo cuando cambia su dígito.
-- **Pie** (`app/pie.tsx`): una banda baja (~130 px en escritorio, ~225 en móvil) sobre verjurado con la filigrana. Arriba, «Organizan» con los logos sin teñir (36 px; 28 en móvil, donde un tercero baja a una segunda fila) y las redes de HackUC3M (Instagram, LinkedIn, X; tinta → ciruela). Debajo de las redes, los enlaces (correo, privacidad, código de conducta) separados por filetes finos de `line`. Sin «Volver arriba». En móvil: logos, enlaces sin filetes y redes. Organizadores y redes son listas en el componente: sumar uno es una línea.
+- **Logos de entidades** (`.logos`): isologos con sus colores a 32 px (28 en móvil), enlazados a la web de cada entidad, bajo una frase en `.nota` que dice qué hace. Cada entidad sale en un solo sitio: con track, en su columna y en la cinta; el jurado, bajo el gran premio («En el jurado»); quien pone la tecnología y quien organiza o colabora, en la franja de apoyos (`.apoyos`), antes de «¿Tu empresa quiere un track?». Nunca se nombran como niveles ni categorías. Un grupo sin logos no sale; si en la franja solo queda un grupo, ocupa todo el ancho.
+- **Pie** (`app/pie.tsx`): una banda baja (~95 px) sobre verjurado con la filigrana. A la izquierda, los enlaces (correo, privacidad, código de conducta) separados por filetes finos de `line`; a la derecha, las redes de HackUC3M (Instagram, LinkedIn, X; tinta → ciruela). Sin logos ni «Volver arriba». En móvil, los enlaces sin filetes encima de las redes.
 
 ## Movimiento
 
@@ -237,7 +238,7 @@ La norma es el tablero Microanimaciones; aquí está resumida.
 
 ## Marca y logos
 
-Archivos en `public/`: `IsologoHackUc3m.svg`, `IsotipoHackUc3m.svg` y `hackuc3m-mark.svg` (moneda), `LogotipoHackUc3m.svg`, `ImagotipoHackUc3m.svg`, `charlie.svg`. Lockup de AISC en `public/logos/aisc-lockup.png` y logo de la UC3M en `public/logos/uc3m.png`. Wordmark «HackUC3M» en Cinzel ciruela con el «’27» a pluma en tinta.
+Archivos en `public/`: `IsologoHackUc3m.svg`, `IsotipoHackUc3m.svg` y `hackuc3m-mark.svg` (moneda), `LogotipoHackUc3m.svg`, `ImagotipoHackUc3m.svg`, `charlie.svg`. Logos de AISC y de la UC3M en `public/logos/empresas/` (`aisc-isologo.png`, `uc3m-isologo.png`). Wordmark «HackUC3M» en Cinzel ciruela con el «’27» a pluma en tinta.
 
 - Nunca apliques `filter`, cambies colores, estires ni recortes un logo propio o ajeno.
 - No afirmes ser «el primer» ni «el oficial» hackathon.
@@ -260,7 +261,7 @@ Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a códig
 
 - **Estructura:** barra lateral en damasco de lis oscuro (`plum-deep` con la trama de lis, texto crema y numerales romanos en crema al 78 %) y zona de trabajo sobre crema. Cada pantalla abre con su titular de 44 px (el mismo nombre que en la barra, sin rótulo con numeral encima) y el estado de publicación. En móvil el menú pasa a una fila con scroll horizontal.
 - **Cifras:** banda de cuatro cifras en Ibarra 64 px. En el resumen va sobre damasco de seda (ciruela sobre `plum-deep`); en el resto, clara, entre filetes de tinta. No se animan al cargar: el panel se ve a diario.
-- **Lista con ficha:** a la izquierda, filas de 68 px con isotipo, nombre y papeles en `.lab`; a la derecha, la ficha. La fila elegida lleva fondo `surface`, el filete superior trazado (el gesto del track), y se marca con `aria-pressed`. Un punto lleno u hueco dice si sale en la web, con su texto oculto para lectores.
+- **Lista con ficha:** a la izquierda, filas de 68 px con isotipo, nombre y participación (track, jurado, tecnología, organización) en `.lab`; a la derecha, la ficha. La fila elegida lleva fondo `surface`, el filete superior trazado (el gesto del track), y se marca con `aria-pressed`. Un punto lleno u hueco dice si sale en la web, con su texto oculto para lectores.
 - **Embudo de captación:** columnas separadas por filete ciruela, como los tracks; cabecera en Cinzel versal con el recuento. Cada tarjeta lleva nombre, contacto, importe, etiqueta «Track», responsable en un cuadro con su inicial y el próximo paso; un paso vencido lleva la fecha en ciruela sobre crema invertida. «Perdidas» se pliega debajo con el «+» de las preguntas.
 - **Campos:** etiqueta `.lab` encima y campo sobre `surface` al 55 % con filete de tinta que se traza en ciruela al enfocar. Los grupos dentro de un formulario llevan un subtítulo en Cinzel versal.
 - **Dos maneras de guardar:** lo que se ve en la web espera a la **barra de publicar** (tinta, pegada abajo, sube en `--t-mid` y se va en `--t-fast`) y confirma con el aviso de doble filete. Lo interno se guarda solo y lo dice en una línea de estado.
@@ -268,7 +269,7 @@ Diseño aprobado el 24 nov 2026 en el canvas (`Admin.dc.html`) y pasado a códig
 - **Botones segmentados:** filtros en un grupo con filete `ink-muted`; el pulsado va en tinta con texto crema y lleva `aria-pressed`.
 - **Huecos vacíos:** una viñeta pequeña de la agenda (56 px) con una frase en cursiva; se levanta 3 px al pasar el ratón.
 - **Borrar:** nunca con un diálogo del navegador. Un bloque de doble filete en la propia ficha propone la alternativa (marcar como perdida) antes de borrar.
-- **Vistas previas:** usan el marcado y el CSS reales de la landing (tracks, cinta y agenda); nada aproximado.
+- **Vistas previas:** usan el marcado y el CSS reales de la landing (tracks y agenda); nada aproximado.
 - **Barra lateral** fija a la altura de la ventana: siempre se ve entera.
 - **Botones de icono (`Ico`, `.adm-ico`):** solo en el panel y solo para acciones repetidas en cada fila: subir, bajar y eliminar. Son de 36 px, con filete `--line`, trazo de 1,5 px en `currentColor`, y eliminar en `--plum` al pasar el ratón. El nombre va siempre en `aria-label` y `title`. Las acciones únicas, como «Quitar el día» o «Vaciar», siguen siendo texto.
 - **Fila para copiar (`.adm-copia`):** debajo del campo, el texto que se copia (un enlace) en mono a 15 px y el botón «Copiar» (`.btn.b1.peq`) al final de la fila; si no hay nada que copiar, el botón se desactiva. Al copiar, aviso «Enlace copiado.». En listas, «Copiar» va como enlace de texto al final de cada fila.

@@ -1,8 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 // Panel de organización (DESIGN.md › Panel de organización). Dos maneras de guardar:
-// - lo que sale en la web (fichas públicas, logos, cinta, tracks, evento y preguntas) espera a «Publicar cambios»;
-// - lo interno (etapa y papeles de cada empresa) se guarda en el momento.
+// - lo que sale en la web (fichas públicas, logos, dónde sale cada empresa, tracks, evento y preguntas) espera a «Publicar cambios»;
+// - lo interno (la etapa de cada empresa) se guarda en el momento.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Empresa, EmpresaInterna, EmpresaPublica, Etapa, Track } from "@/lib/empresas";
 import type { EventContent } from "@/lib/event";
@@ -23,7 +23,7 @@ const ROMANOS = ["I", "II", "III", "IV", "V", "VI"];
 
 const publico = (e: Empresa): EmpresaPublica => ({
   id: e.id, nombre: e.nombre, web: e.web, corta: e.corta, larga: e.larga,
-  isotipo: e.isotipo, isologo: e.isologo, enCinta: e.enCinta,
+  isotipo: e.isotipo, isologo: e.isologo, papel: e.papel,
 });
 type Base = { content: EventContent; empresas: EmpresaPublica[]; tracks: Track[] };
 const huella = (c: EventContent, e: EmpresaPublica[], t: Track[]) => JSON.stringify([c, e, t]);
@@ -82,9 +82,9 @@ export default function Panel() {
     setEmpresas((l) => l.map((e) => (e.id === id ? { ...e, ...cambio } : e)));
 
   // Interno: se guarda al momento.
-  async function cambiarInterno(id: number, cambio: Partial<EmpresaInterna>) {
+  async function cambiarInterno(id: number, cambio: EmpresaInterna) {
     setEmpresas((l) => l.map((e) => (e.id === id ? { ...e, ...cambio } : e)));
-    if (cambio.etapa && cambio.etapa !== "confirmada") {
+    if (cambio.etapa !== "confirmada") {
       // Fuera de «confirmada» pierde su track (el servidor hace lo mismo).
       const soltar = (t: Track) => (t.empresaId === id ? { ...t, empresaId: null } : t);
       setTracks((l) => l.map(soltar));
@@ -101,7 +101,7 @@ export default function Panel() {
   async function crearEmpresa(etapa: Etapa) {
     try {
       const { id } = await pedir<{ id: number }>("/api/admin/empresas", { method: "POST", body: JSON.stringify({ etapa }) });
-      const nueva: Empresa = { id, nombre: "", web: null, corta: "", larga: "", isotipo: null, isologo: null, enCinta: false, etapa, papeles: [] };
+      const nueva: Empresa = { id, nombre: "", web: null, corta: "", larga: "", isotipo: null, isologo: null, papel: null, etapa };
       setEmpresas((l) => [...l, nueva]);
       setBase((b) => b && { ...b, empresas: [...b.empresas, publico(nueva)] });
       setEmpSel(id);

@@ -305,7 +305,7 @@
     {
       "name": "List with record",
       "kind": "layout",
-      "description": "Left list of 68px rows (isotype, name, roles); selected row gets surface background, traced top rule and plum logo, aria-pressed. Right: the record."
+      "description": "Left list of 68px rows (isotype, name, how it takes part); selected row gets surface background, traced top rule and plum logo, aria-pressed. Right: the record."
     },
     {
       "name": "Pipeline",

@@ -47,12 +47,11 @@ classDiagram
     web?
     isotipo_key?
     isologo_key?
-    en_cinta
+    en_cinta  // sin uso: en la cinta salen las empresas con track
   }
   class PapelEmpresa {
     empresa_id «FK»
-    papel  // infraestructura, jurado, patrocinio, difusion
-    // patrocinio = dinero aparte de un track (premio, comida, material)
+    papel  // dónde sale en la web: jurado, infra (tecnología), difusion (organiza o colabora)
     aporta?
   }
   class Membresia {
@@ -112,7 +111,7 @@ classDiagram
 | Inscripción | Estado, prioridad, datos del formulario y consentimientos | La de `0003_inscripcion.sql`, con `persona_id` en lugar de `email` |
 | Equipo | Código para unirse | De 1 a 4 inscripciones |
 | Empresa | Ficha pública y **dos logos** | Isotipo: el cuadro del track. Isologo: la columna del track, la cinta, acreditaciones, documentos y correos. Con sus colores originales. Van a R2 |
-| PapelEmpresa | Lo que aporta, además de un track | Lista abierta en código (`PAPELES`); un papel nuevo no necesita migración. `aporta` es una nota interna («créditos de API») |
+| PapelEmpresa | Dónde sale en la web una empresa sin track | Lista en código (`PAPELES`): `jurado`, `infra` («Con la tecnología de») y `difusion` («Organizan y colaboran»). El panel deja elegir uno. Un papel nuevo no necesita migración |
 | Membresía | Qué hace esa persona por la empresa en el evento | Mentor, jurado o ninguno. El cargo es informativo («Talent Acquisition») |
 | Track | El reto que se publica | La empresa pone nombre, etiqueta y logo; el track solo pone título, reto y premio. El track se asigna desde la pestaña Tracks, no desde la captación |
 | Oportunidad | Estado, importe, responsable, contacto, próximo paso con fecha y notas | Lo lleva Álvaro en su herramienta. El contacto es una membresía (persona de la empresa con cargo) |
@@ -124,10 +123,10 @@ classDiagram
 - Una empresa tiene **como mucho un track** por ahora (pregunta abierta 8 del plan). El modelo admite varios; si hacen falta, la landing los agrupa.
 - Una persona puede ser **jurado de varios tracks**, pero no del de su propia empresa.
 - **Solo una empresa confirmada puede tener track.** El selector del track no ofrece las que están en conversación, para no anunciar en la web un patrocinador que todavía no lo es.
-- **Dos maneras de guardar.** Lo que se ve en la web (ficha pública, logos, cinta, tracks, evento y preguntas) espera a «Publicar cambios». Lo interno (captación, papeles, «qué aporta» y personas) se guarda solo.
+- **Dos maneras de guardar.** Lo que se ve en la web (ficha pública, logos, dónde sale cada empresa, tracks, evento y preguntas) espera a «Publicar cambios». Lo interno (captación y personas) se guarda solo.
 - **Borrar una empresa** borra su captación, sus documentos y sus membresías, y pide confirmación. Si ya hubo conversaciones, lo normal es marcarla como «perdida».
 - **Logos:** se pintan tal cual, sin teñir.
-- **En la web** salen las empresas con track (en su columna) y las que tienen `en_cinta` e isologo (en la cinta). El resto solo se ve en el admin.
+- **En la web** salen solo empresas confirmadas, y cada una en un solo sitio (`paraWeb`, en `lib/empresas.ts`): con track, en su columna y en la cinta; sin track, en el grupo de su papel. Los logos necesitan isologo. El resto solo se ve en el admin.
 - Las **personas de empresa no entran en la preinscripción ni en la inscripción.** Su acceso (check-in, acreditación) sale de la membresía.
 - **RGPD:** las personas de empresa son datos de terceros. Se guarda nombre, email de trabajo y cargo; teléfono y LinkedIn solo de la persona de contacto de la captación, que es quien los facilita para eso. Todo se borra con el resto al terminar el evento (decisión 7 del plan), salvo lo que haya que conservar por facturación.
 
