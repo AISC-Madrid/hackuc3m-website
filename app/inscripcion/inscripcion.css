@@ -1,0 +1,256 @@
+/* La página: formulario, tarjeta y globo. Pasado del prototipo del canvas (Inscripcion y CompAcreditacion). */
+/* /inscripcion. Tokens, botones, campos, casillas, barra y pie vienen de globals.css. Se escribe primero el móvil. */
+.ins{--f-nombre:var(--font-dm-serif),serif;--f-apellido:var(--font-baskerville),serif;--f-iniciales:var(--font-cinzel-deco),serif}
+.ins{container-type:inline-size;position:relative;min-height:100%}
+.ins button{font:inherit}
+.ins .top.fija{position:relative}
+.ins-m{display:contents}
+.ins .enl{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.portada{position:relative;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-sizing:border-box;padding:0 20px 28px;background:var(--surface);border-bottom:1px solid var(--ink)}
+.portada .caps{margin:0;font-size:11px;letter-spacing:.24em}
+.portada h1{margin:8px 0 0;font:400 48px/1 var(--serif)}
+.portada .p{margin:10px auto 0;max-width:20rem;font-size:18px;line-height:1.45}
+.portada .hueco-carta{position:relative;z-index:1;display:flex;justify-content:center;margin:92px 0 22px}
+.portada .btn{margin-top:22px;width:100%;max-width:380px;position:relative;z-index:2}
+.grande{display:none}
+/* Ventana: trozo de acreditación que acompaña al formulario. Ocupa siempre 200 px en el flujo y se recorta sin mover lo de debajo. */
+.vent{position:sticky;top:0;z-index:15;height:200px;margin-bottom:-28px;pointer-events:none}
+.vent-in{position:absolute;inset:0;overflow:hidden;background:var(--surface);pointer-events:auto;clip-path:inset(0);transition:clip-path var(--t-mid) var(--ease-io)}
+.vent.tira .vent-in{clip-path:inset(0 0 116px 0)}
+.vent-c{position:absolute;left:50%;top:0;transition:transform var(--t-mid) var(--ease-io)}
+.vent .filo{position:absolute;left:0;right:0;top:199px;height:1px;background:var(--ink);transition:transform var(--t-mid) var(--ease-io)}
+.vent.tira .filo{transform:translateY(-116px)}
+.vent .ver{position:absolute;inset:0;width:100%;border:0;background:none;padding:0;cursor:pointer;color:var(--plum-deep)}
+.vent .ver span{position:absolute;right:12px;bottom:12px;padding:5px 9px;background:var(--cream);border:1px solid var(--plum-deep);font:italic 400 14px/1.2 var(--mono);transition:transform var(--t-mid) var(--ease-io)}
+.vent.tira .ver span{transform:translateY(-116px)}
+.vent.foto .ver span{transform:translateY(-150px)}
+.vent .ver:focus-visible{outline:2px solid var(--plum);outline-offset:-4px}
+.hoja{padding:0 20px 64px}
+/* Lo que llevas. En móvil, el filo bajo la tarjeta se va llenando; en ordenador, un globo cautivo sube por el margen. */
+.avance{position:absolute;left:0;right:0;bottom:-1px;height:4px;background:var(--plum);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.vent .avance{bottom:auto;top:-3px}
+.top .avance,.vuelo{display:none}
+.intro-g{display:none}
+.sec{border:0;margin:0;padding:52px 0 8px;min-width:0}
+.sec+.sec{margin-top:36px;border-top:1px solid var(--line);padding-top:36px}
+.sec .tit{display:flex;align-items:baseline;gap:14px;margin:0 0 26px;font:400 32px/1.1 var(--serif)}
+.sec .tit span{font:600 13px/1 var(--caps);letter-spacing:.24em;color:var(--plum)}
+.campos{display:flex;flex-direction:column;gap:26px}
+/* Campo largo: el de sistema.css a 16 px, para que el iPhone no amplíe la página al enfocar. */
+.ins .field{min-height:44px;align-items:center;padding-bottom:4px;cursor:text}
+.ins .field input,.ins .field textarea{font-size:16px;min-height:36px}
+/* Iconos: Phosphor, trazo «light» (MIT). Siempre esta familia y este grosor. */
+.ico{flex:none;display:block;color:var(--plum);transition:transform var(--t-fast) var(--ease-out)}
+.ins .lab{display:flex;align-items:center;gap:10px}
+.ico.logo{width:26px;height:26px}.ico.gr{width:32px;height:32px}
+.ins .perfil .field{grid-template-columns:26px 1fr}
+.ins .alin .field{grid-template-columns:180px 1fr}
+.ins .field.largo{display:block;padding-top:0;min-height:0}
+.ins .field.largo textarea{display:block;width:100%;min-height:132px;margin-top:10px;border:0;padding:0;background:transparent;resize:vertical;outline:none;color:var(--ink);font:400 18px/1.55 var(--serif);field-sizing:content}
+.ins .field.largo textarea::placeholder{font:italic 400 16px/1.5 var(--mono);color:var(--ink-muted)}
+.cab-c{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.cuenta{font:400 14px/1 var(--num);color:var(--ink-muted)}
+.cuenta.lleno{color:var(--plum)}
+.campo .err-msg{margin:8px 0 0}
+.pista{margin:8px 0 0;font:italic 400 14px/1.45 var(--mono);color:var(--ink-muted)}
+.mal .field{border-bottom-color:var(--plum)}
+.mal .field::after{transform:scaleX(1)}
+.mal .caja,.mal .op>span{border-color:var(--plum)}
+@media (prefers-reduced-motion: no-preference){.mal.e1>.sac{animation:sac1 var(--t-mid) var(--ease-out)}.mal.e2>.sac{animation:sac2 var(--t-mid) var(--ease-out)}.aparece{animation:abre var(--t-fast) var(--ease-out)}}
+.ins input,.ins textarea,.ins .op,.ins .chk{scroll-margin:232px 0 96px}
+.ins [list]::-webkit-calendar-picker-indicator{display:none!important}
+.ins .chk{align-items:flex-start;min-height:44px;padding:9px 0;font-size:17px;line-height:1.45}
+.ins .chk .caja{margin-top:1px}
+.ins .chk input{left:0;top:9px}
+/* Opciones cerradas: casillas de imprenta contiguas. */
+.grupo{border:0;margin:0;padding:0;min-width:0}
+.grupo legend{padding:0;margin-bottom:10px}
+.ops{display:flex;flex-wrap:wrap;gap:8px}
+.op{position:relative;cursor:pointer}
+.op input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.op>span{display:grid;place-items:center;min-width:46px;min-height:44px;padding:0 12px;border:1px solid var(--ink-muted);font:400 17px/1 var(--serif);color:var(--ink);transition:background-color var(--t-fast) var(--ease-out),color var(--t-fast) ease,transform var(--t-fast) var(--ease-out)}
+.op:active>span{transform:scale(.97)}
+.op input:checked+span{background:var(--plum);border-color:var(--plum);color:var(--cream);box-shadow:inset 0 0 0 3px var(--plum),inset 0 0 0 4px var(--cream)}
+.op input:focus-visible+span,.fop input:focus-visible+.fop-in,.adj input:focus-visible+.btn{outline:2px solid var(--plum);outline-offset:3px}
+@media (hover:hover) and (pointer:fine){.op:hover input:not(:checked)+span{background:var(--surface)}}
+/* Adjuntar: el input real cubre el botón. */
+.adj{position:relative;display:inline-flex}
+.adj input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.adj .btn{min-height:44px;font-size:16px}
+.fila-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.fila-a .nombre-a{font:italic 400 16px/1.4 var(--mono);color:var(--ink-soft);overflow-wrap:anywhere}
+.lbtn{border:0;background-color:transparent;padding:0;min-height:44px;cursor:pointer;color:var(--plum-deep);font-size:17px}
+.lbtn span{padding-bottom:2px;background:linear-gradient(currentColor,currentColor) 0 100%/0% 1px no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/100% 1px no-repeat;transition:background-size var(--t-fast) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.lbtn:hover span{background-size:100% 1px,100% 1px}}
+.lbtn:focus-visible{outline:2px solid var(--plum);outline-offset:3px}
+/* Foto: dos opciones con su miniatura. */
+.fops{display:grid;gap:12px}
+.fop{position:relative;display:block;cursor:pointer}
+.fop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;font-size:0}
+.fop-in{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center;padding:12px;border:1px solid var(--ink-muted);transition:background-color var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out)}
+.fop-in{position:relative}
+.fop-in::after{content:"";position:absolute;inset:4px;border:1px solid var(--plum);clip-path:inset(0 100% 0 0);transition:clip-path var(--t-mid) var(--ease-io);pointer-events:none}
+.fop.si .fop-in{border-color:var(--plum);background:var(--surface)}
+.fop.si .fop-in::after{clip-path:inset(0)}
+.fop:active .fop-in{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.fop:hover .ico{transform:translateY(-2px)}}
+.fop b{display:block;font:400 21px/1.2 var(--serif)}
+.fop small{display:block;margin-top:3px;font:italic 400 14px/1.4 var(--mono);color:var(--ink-muted)}
+.mini-f{display:grid;place-items:center;width:64px;height:64px;background:var(--cream);border:1px solid var(--line);overflow:hidden}
+.mini-f>*{grid-area:1/1}
+.mini-f img{width:100%;height:100%;object-fit:cover;display:block}
+/* Buscando: el hueco se raya como una plancha, hasta que llega la foto. */
+.mini-f::after{content:"";grid-area:1/1;width:100%;height:100%;opacity:0;background:repeating-linear-gradient(120deg,var(--plum) 0 1px,transparent 1px 4px);transition:opacity var(--t-mid) var(--ease-out)}
+.mini-f.busca::after{opacity:.55}.mini-f.busca .ico{opacity:0}
+.enviar{margin-top:44px;padding-top:32px;border-top:1px solid var(--ink)}
+.enviar .btn{width:100%}
+.enviar .err-msg{margin:0 0 16px;font-size:16px}
+/* Recibida */
+.fin{position:relative;padding:40px 20px 72px;text-align:center}
+.fin h2{font:400 44px/1.05 var(--serif);outline:none;overflow-wrap:anywhere}
+.fin .p{margin:16px auto 0}
+.fin .laurel{display:block;width:130px;height:76px;margin:0 auto 16px;background:var(--plum);-webkit-mask:url(/grabados/vinetas/laurel.svg) center/contain no-repeat;mask:url(/grabados/vinetas/laurel.svg) center/contain no-repeat}
+.fin .sello-r{display:inline-block;margin:30px 0 0;font:700 18px/1 var(--caps);letter-spacing:.24em;color:var(--plum);border:3px double var(--plum);padding:13px 12px 13px 16px;transform:rotate(-5deg)}
+@media (prefers-reduced-motion: no-preference){
+  .fin .sello-r{animation:cae var(--t-mid) var(--ease-out) .35s backwards}
+  @keyframes cae{from{opacity:0;transform:rotate(-5deg) scale(1.25)}}
+  .fin>*:not(.sello-r):not(.fin-carta){animation:entra var(--t-mid) var(--ease-out) backwards}
+}
+.fin-carta{display:flex;flex-direction:column;align-items:center;gap:14px;margin:-40px -20px 36px;padding:104px 0 18px;background:var(--surface);border-bottom:1px solid var(--ink);overflow:hidden}
+.fin .otra{margin-top:30px}
+/* Pantalla entera: ahí se juega con la tarjeta sin pelearse con el desplazamiento. */
+.entera{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--surface);color:var(--ink);overflow:hidden}
+.entera[open]{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.entera .sitio{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px}
+.entera .pie-e{width:100%;display:flex;gap:12px;padding:14px 20px 20px;background:var(--cream);border-top:1px solid var(--ink);z-index:2}
+.entera .pie-e .btn{flex:1;padding:0 12px}
+@media (prefers-reduced-motion: no-preference){.entera[open]{animation:sube var(--t-mid) var(--ease-out)}@keyframes sube{from{opacity:0;transform:translateY(24px)}}}
+
+/* Entrada, una sola vez: el título sube de su línea, los apartados lo siguen. La tarjeta baja a la vez, colgada. */
+.ins h1{overflow:clip;overflow-clip-margin:.08em;padding-bottom:.08em}.ins h1>span{display:inline-block}
+.enviar .btn{position:relative;overflow:hidden}
+.enviar .btn[disabled]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--cream);transform-origin:0 50%}
+@media (prefers-reduced-motion: no-preference){
+  .ins h1>span{animation:alza var(--t-slow) var(--ease-out) .1s backwards}
+  .intro-g .p,.portada .p,.portada .btn,.hoja .sec{animation:llega var(--t-slow) var(--ease-out) backwards}
+  .intro-g .p,.portada .p{animation-delay:.22s}.portada .btn,.hoja .sec:nth-of-type(1){animation-delay:.32s}.hoja .sec:nth-of-type(n+2){animation-delay:.42s}
+  .mini-f img{animation:enfoca var(--t-slow) var(--ease-out)}
+  .mini-f.busca::after{animation:raya 1.1s linear infinite}
+  .mini-f .ico{transition:opacity var(--t-fast) var(--ease-out),transform var(--t-fast) var(--ease-out)}
+  .enviar .btn[disabled]::after{animation:avanza .7s var(--ease-io)}
+  @keyframes alza{from{transform:translateY(105%)}}
+  @keyframes llega{from{opacity:0;transform:translateY(16px)}}
+  @keyframes enfoca{from{opacity:0;filter:blur(8px);transform:scale(1.12)}}
+  @keyframes raya{to{background-position:4.62px 0}}
+  @keyframes avanza{from{transform:scaleX(0)}}
+}
+
+/* Escritorio: formulario a la izquierda; acreditación colgada a la derecha, siempre a la vista. */
+@container (min-width:821px){
+  .ins .top.fija{position:sticky}
+  .top .avance{display:block}
+  .ins-m .portada,.ins-m .vent,.fin-carta{display:none}
+  .mesa{display:grid;grid-template-columns:minmax(0,1fr) minmax(440px,46cqi);align-items:start}
+  .grande{display:block;position:sticky;top:var(--hdr);overflow:hidden;background:var(--surface);border-left:1px solid var(--ink)}
+  .grande .trama{position:absolute;inset:0;background:url(/grabados/tramas/lis-malva.png) 50% 0/54px 60px;opacity:.5}
+  .grande .cuelga{position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:center}
+  .mesa{--izq:calc(max(0px,(100cqi - 1280px)/2) + clamp(20px,5cqi,64px))}
+  .hoja,.fin{max-width:calc(var(--izq) + 704px);box-sizing:border-box}
+  .hoja{padding:0 64px 96px var(--izq)}
+  .intro-g{display:block;position:relative;padding:56px 0 8px}
+  .intro-g .caps{margin:0}
+  .intro-g h1{margin:14px 0 0;font:400 clamp(64px,6.4cqi,92px)/.95 var(--serif);letter-spacing:-.01em}
+  .intro-g .p{margin-top:18px;font-size:21px;line-height:1.5}
+  .sec .tit{font-size:40px;gap:18px}
+  .fops{grid-template-columns:1fr 1fr}
+  .fop-in{grid-template-columns:56px 1fr;gap:14px;min-height:98px}.mini-f{width:56px;height:56px}
+  .enviar .btn{width:auto;min-width:260px}
+  .ins input,.ins textarea,.ins .op,.ins .chk{scroll-margin:120px 0}
+  .fin{text-align:left;padding:96px 64px 96px var(--izq)}
+  .fin h2{font-size:clamp(56px,5.6cqi,80px)}
+  .fin .p{margin-left:0;font-size:21px}
+  .fin .laurel{margin:0 0 24px}
+}
+/* El globo, pequeño y al margen. Vive dentro de la columna del formulario: se va con ella y no pisa el pie. */
+@container (min-width:1000px){
+  .top .avance{display:none}
+  .mesa>div{position:relative}
+  .vuelo{display:block;position:absolute;left:0;top:0;bottom:0;width:var(--izq);pointer-events:none}
+  .vuelo-in{position:sticky;top:var(--hdr)}
+  .vuelo .ruta{position:absolute;left:50%;top:84px;bottom:40px;width:1px;margin-left:-.5px;background:var(--line)}
+  .vuelo .soga{position:absolute;inset:0;background:var(--mauve);transform:scaleY(0);transform-origin:0 100%}
+  .vuelo .hito{position:absolute;left:-2px;width:5px;height:5px;margin-bottom:-2px;border-radius:50%;background:var(--line);transition:background-color var(--t-mid) var(--ease-out)}
+  .vuelo .hito.si{background:var(--plum)}
+  .vuelo .globo{position:absolute;left:-13.5px;bottom:0;z-index:1;width:28px;max-width:none;height:auto;display:block}
+}
+
+/* ---------- La acreditación ---------- */
+/* Acreditación del builder, tal como está aprobada en AcreditacionesV2 (A6, 420 × 594 px, 4 px/mm), con cuerpo y peso.
+   El fondo es la plancha ORIGINAL de Saulnier: la versión reescalada con IA es solo para imprenta. */
+.ac{--marco:var(--plum);position:relative;text-align:left;-webkit-user-select:none;user-select:none}
+.ac-in{position:absolute;left:0;top:0;width:420px;height:594px;transform-origin:0 0}
+.colgante{position:absolute;inset:0;transform-origin:50% -760px}
+.carta{position:absolute;inset:0;transform-origin:50% 27px;transform-style:preserve-3d;outline:none}
+.ac.juega .carta{cursor:grab;touch-action:pan-y}
+.ac.juega.libre .carta{touch-action:none}
+.ac.juega .carta:active{cursor:grabbing}
+.sombra{border-radius:15px;position:absolute;inset:26px 14px -8px;background:color-mix(in srgb,var(--ink) 42%,transparent);filter:blur(24px);pointer-events:none}
+/* Canto: cinco láminas de papel apiladas; es lo que da grosor al girar. */
+.canto{position:absolute;inset:0;border-radius:15px;background:color-mix(in srgb,var(--surface) 72%,var(--ink-muted));pointer-events:none}
+.cara{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.cara.del{transform:translateZ(3px)}
+.cara.rev{transform:rotateY(180deg) translateZ(3px)}
+/* Dentro de las caras no hay border ni outline: con perspectiva, algunas gráficas los engordan y tapan el texto. Todo filete es un relleno. */
+.cara::before{content:"";position:absolute;inset:-1px;border-radius:16px;background:var(--line)}
+.bd{position:relative;width:420px;height:594px;border-radius:15px;overflow:hidden;background:var(--cream);color:var(--ink);line-height:normal}
+.bd img{-webkit-user-drag:none;pointer-events:none}
+.bd .m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bd .band{position:absolute;left:0;right:0;top:0;height:128px;background:var(--surface)}
+.bd .band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--plum)}
+.bd .slot{position:absolute;left:50%;top:20px;width:76px;height:14px;margin-left:-38px;border-radius:7px;background:var(--ink);z-index:3}
+.bd .slot::after{content:"";position:absolute;inset:1.5px;border-radius:5.5px;background:var(--cream)}
+.bd .rl{position:absolute;left:0;right:0;top:40px;height:88px;display:flex;align-items:center;justify-content:center;font:700 56px/1 var(--caps);letter-spacing:.1em;white-space:nowrap;padding-left:.1em;color:var(--plum-deep)}
+.bd .nb{position:absolute;top:158px;left:28px;right:28px;display:flex;flex-direction:column}
+.bd .nm{font-family:var(--f-nombre);font-weight:400;line-height:.95;white-space:nowrap}
+.bd .ap{margin-top:10px;font:italic 700 24px/1.15 var(--f-apellido);white-space:nowrap}
+/* Sin rellenar: el mismo texto en tinta clara, hasta que la persona escribe. */
+.bd .hueco{color:var(--plum);opacity:.3}
+.bd .foto{position:absolute;left:28px;bottom:28px;width:190px;height:190px}
+.bd .ph{display:block;width:190px;height:190px;object-fit:cover;background:var(--mauve)}
+/* Marco único de la foto, del color del rol. Cuatro rellenos, no un borde: ver arriba. */
+.bd .foto::after{content:"";position:absolute;inset:0;z-index:1;--c:linear-gradient(var(--marco),var(--marco));background:var(--c) 0 0/100% 1.5px no-repeat,var(--c) 0 100%/100% 1.5px no-repeat,var(--c) 0 0/1.5px 100% no-repeat,var(--c) 100% 0/1.5px 100% no-repeat}
+.bd .qr{display:block;width:190px;height:190px;background:var(--cream)}
+.bd .mono{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center;background:var(--cream);overflow:hidden}
+.bd .mono img{display:block;height:175px;opacity:.55}
+.bd .mono .ini{position:absolute;left:0;right:0;top:44%;translate:0 -50%;text-align:center;font:700 57px/1 var(--f-iniciales);color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--cream),0 0 6px var(--cream),0 0 10px var(--cream)}
+.bd .mono .ini b{position:relative;top:.1em;margin-left:-.02em;font-weight:700;color:var(--plum)}
+.bd .marca-ac{position:absolute;right:28px;bottom:28px;text-align:right;color:var(--ink)}
+.bd .wm{font:700 22px/1 var(--caps);letter-spacing:.01em;white-space:nowrap}
+.bd .wm i{font:400 1.3em/.8 var(--hand);font-style:normal;margin-left:.04em}
+.bd .dt{margin-top:6px;font:italic 400 12px/1 var(--mono);letter-spacing:.06em;opacity:.85}
+.bd .vg{display:block;height:26px;margin:8px auto 0;opacity:.85}
+.bd .grain{position:absolute;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .17 0 0 0 0 .08 0 0 0 0 .15 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");background-size:300px 300px;mix-blend-mode:multiply;opacity:.35;z-index:9}
+/* Luz rasante sobre papel: blanca y difusa, sin irisado. Se desplaza con la inclinación. */
+.bd .luz{position:absolute;inset:-60%;z-index:10;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--paper-light) 62%,transparent),color-mix(in srgb,var(--paper-light) 18%,transparent) 45%,transparent 72%);opacity:.16}
+.bd .penumbra{position:absolute;inset:0;z-index:10;pointer-events:none;background:var(--ink);opacity:0}
+/* 3D: si hay WebGL, el lienzo sustituye al dibujo en cuanto está listo; lo de abajo queda para el puntero, el teclado y como recambio. */
+.lienzo{position:absolute;z-index:1;pointer-events:none;opacity:0}
+.ac.tres .lienzo{opacity:1}
+.ac.tres .ac-in,.ac.espera .ac-in{opacity:0}
+.ac.tres .bd>*,.ac.tres .canto,.ac.tres .sombra,.ac.tres .brazo,.ac.tres .cara::before{display:none}
+@media (prefers-reduced-motion: no-preference){
+  .bd .foto>*{animation:posa var(--t-slow) var(--ease-out)}
+  @keyframes posa{from{opacity:0;filter:blur(10px)}}
+  .ac-in{transition:opacity var(--t-mid) var(--ease-out)}
+}
+/* Lanyard: el diseño final del artboard Lanyards (lis con firma, en ciruela). */
+.brazo{position:absolute;left:210px;top:-112px;width:1000px;height:80px;transform-origin:0 50%;overflow:hidden;background:var(--plum-deep);color:var(--cream);box-shadow:0 0 0 .5px color-mix(in srgb,var(--ink) 25%,transparent)}
+.brazo.i{transform:translateY(-40px) rotate(-103.47deg)}
+.brazo.d{transform:translateY(-40px) rotate(-76.53deg)}
+.brazo .lis{position:absolute;inset:0;background:color-mix(in srgb,var(--plum-deep) 82%,var(--cream));-webkit-mask:url(/grabados/tramas/lis-damasco.png) 0 0/40px 44px repeat;mask:url(/grabados/tramas/lis-damasco.png) 0 0/40px 44px repeat}
+.brazo .row{position:relative;height:100%;display:flex;align-items:center;white-space:nowrap}
+.brazo .u{flex:none;display:flex;align-items:center;gap:40px;padding:0 20px;font:700 38px/1 var(--caps);letter-spacing:.01em}
+.crimp{position:absolute;left:158px;top:-102px;width:104px;height:34px;background:color-mix(in srgb,var(--ink-muted) 72%,var(--cream));border:1.5px solid var(--ink-soft);border-radius:3px}
+.ring{position:absolute;left:192px;top:-68px;width:36px;height:36px;border:6px solid color-mix(in srgb,var(--ink-muted) 72%,var(--cream));border-radius:50%}
+.hook{position:absolute;left:199px;top:-38px;width:22px;height:64px;background:color-mix(in srgb,var(--ink-muted) 72%,var(--cream));border:1.5px solid var(--ink-soft);border-radius:11px 11px 4px 4px}
+.ac:has(.carta:focus-visible){outline:2px solid var(--plum);outline-offset:6px}

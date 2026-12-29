@@ -233,7 +233,7 @@
       }
     },
     "shadows": {
-      "none": "No shadows. The primary button has an inner cream rule; the toast a double rule."
+      "none": "No shadows. The primary button has an inner cream rule; the toast a double rule. Only exception: the 3D accreditation on /inscripcion (soft wall shadow, 15px radius)."
     },
     "motion": {
       "tokens": {
@@ -331,6 +331,11 @@
       "name": "Copy row",
       "kind": "layout",
       "description": "Admin only: below the field, the text to copy (a link) in 15px mono with a small primary «Copiar» button at the end of the row; the button is disabled when there is nothing to copy. In lists, «Copiar» is a text link at the end of each row."
+    },
+    {
+      "name": "Registration",
+      "kind": "layout",
+      "description": "/inscripcion: form on the left, the builder accreditation hanging on the right (Three.js lanyard with cloth physics, CSS fallback) that writes itself as the form is filled. Mobile first: the card becomes a window at the top. Progress: a 28px engraved balloon climbing the left margin from 1000px, a 4px filling bar below."
     }
   ],
   "narrative": {
@@ -368,11 +373,12 @@
     "dos": [
       "Do use typographic indexes and rules instead of cards.",
       "Do tint engravings with a mask over a palette colour.",
-      "Do keep each new pattern in app/globals.css and DESIGN.md."
+      "Do keep each new pattern in app/globals.css and DESIGN.md.",
+      "Do use Phosphor light icons (22px, plum) in the registration form only; no other icon set."
     ],
     "donts": [
       "Don’t use Geist, pill buttons, rounded panels or the old brand gradient rule.",
-      "Don’t use shadows, gradients, glassmorphism, rays or gold gradients.",
+      "Don’t use shadows (except the /inscripcion accreditation), gradients, glassmorphism, rays or gold gradients.",
       "Don’t highlight a headline word in italic colour.",
       "Don’t publish placeholder company logos.",
       "Don’t animate with JS on scroll where CSS scroll timelines exist; JS is only the fallback."
